@@ -1,8 +1,8 @@
 //! Reading a file out of a zip archive, and writing a small one. Only what Roblox's packages and
-//! `.pirxcy` files use: stored or deflated entries, without zip64. It is the app's only zip code, shared by
+//! `.liquinox` files use: stored or deflated entries, without zip64. It is the app's only zip code, shared by
 //! the two places that open archives: `skies::install`, which takes the Direct3D 11 shader pack out of the
 //! shaders package downloaded from setup.rbxcdn.com, and `skies::custom`, which takes out each file a
-//! `.pirxcy` sky lists.
+//! `.liquinox` sky lists.
 //!
 //! `unzip_file` works on an archive already held in memory. It looks for the end-of-directory record in the
 //! last 64 KB or so (the record sits after an optional comment), reads the entry count and where the central
@@ -12,9 +12,9 @@
 //! compression method is refused with its number in the message.
 //!
 //! `LARGEST` (256 MB) is the limit `skies::install` passes; Roblox's shader pack is about 24 MB. `skies::custom`
-//! passes what is left of one budget shared by all the files of a `.pirxcy`. `zip_files` writes an archive of
+//! passes what is left of one budget shared by all the files of a `.liquinox`. `zip_files` writes an archive of
 //! uncompressed entries the way a zip tool does (UTF-8 names, a fixed 1 January 1980 date, real CRC-32s); it
-//! is compiled only for tests, since skies arrive as `.pirxcy` files people pack themselves.
+//! is compiled only for tests, since skies arrive as `.liquinox` files people pack themselves.
 //!
 //! Nothing here reads or writes the disk: both functions take and return bytes.
 //!
@@ -97,7 +97,7 @@ pub fn unzip_file(zip: &[u8], name: &str, most: usize) -> Result<Vec<u8>> {
 }
 
 /// A zip archive holding `files` (name and contents) uncompressed, as a zip tool writes one.
-/// Used to write a shared setup (see `skies::share`); other skies arrive as `.pirxcy` files
+/// Used to write a shared setup (see `skies::share`); other skies arrive as `.liquinox` files
 /// people pack themselves.
 pub fn zip_files(files: &[(String, Vec<u8>)]) -> Vec<u8> {
     let (mut zip, mut directory) = (Vec::new(), Vec::new());

@@ -2,7 +2,7 @@
 //! without one. The tone curve, sharpening, bloom, the game's own blur and colour correction, softer shadows, deeper ambient
 //! occlusion, glossier surfaces, and the colours of terrain and grass.
 //!
-//! Most of these were worked out in SpawnTrap (github.com/Spawnorix/SpawnTrap, MIT), which took rbxcache's sky code further; see
+//! Most of these were worked out in SpawnTrap (github.com/Spawnorix/SpawnTrap, MIT), which took Liquinox's sky code further; see
 //! `hlsl/LICENSE-SpawnTrap.txt`, and `hlsl/LICENSE-FidelityFX-CAS.txt` for the sharpening, which is AMD's FidelityFX CAS. What
 //! differs here is how they are put in. Roblox's final screen passes come in several versions each, and the extra ones draw
 //! Highlight outlines, a colour-grading table and Roblox's screen watermark; a pass written again from scratch drops all three. So
@@ -339,7 +339,7 @@ mod build {
     /// game's colour correction, the grade and the grain (the colour), in Roblox's final screen
     /// passes. Two stretches of each pass are replaced and the rest kept; see `hlsl/look_post.hlsl`.
     ///
-    /// Every version of every pass must open exactly as rbxcache's own HLSL for it compiles with
+    /// Every version of every pass must open exactly as Liquinox's own HLSL for it compiles with
     /// nothing changed, or the whole step is refused: half the passes changed would have the
     /// picture jump whenever a game switched between them.
     fn picture(pack: &[u8], look: &Look) -> Result<(Vec<u8>, Vec<Put>)> {

@@ -1,12 +1,12 @@
 //! A plain-text log, so a slow or failed sky build can be looked at afterwards.
 //!
-//! One file, `rbxcache.log`, in rbxcache's data folder. It keeps the last run's worth
-//! of lines: past about half a megabyte it is moved to `rbxcache.log.old` and started again.
+//! One file, `liquinox.log`, in Liquinox's data folder. It keeps the last run's worth
+//! of lines: past about half a megabyte it is moved to `liquinox.log.old` and started again.
 //!
 //! Most lines come from the sky build (`skies/`); the rest from packs, languages, the window, `filetype` and
 //! `main`, which writes one as the window starts. `write` stamps every line of the message with the local time to the
 //! millisecond, so a message of several lines stays readable as one. Before each write it checks the file's size
-//! and, past `LIMIT`, renames it to `rbxcache.log.old`, replacing the previous one. The file is opened, appended
+//! and, past `LIMIT`, renames it to `liquinox.log.old`, replacing the previous one. The file is opened, appended
 //! to and closed on every call; that is cheap enough for the occasional line, not for a busy loop.
 //!
 //! `tail` gives the last lines for the window's sky progress view, `open` opens the log in the default text
@@ -26,7 +26,7 @@ use std::path::PathBuf;
 const LIMIT: u64 = 512 * 1024;
 
 pub fn path() -> Option<PathBuf> {
-    crate::protection::data_dir().ok().map(|d| d.join("rbxcache.log"))
+    crate::protection::data_dir().ok().map(|d| d.join("liquinox.log"))
 }
 
 /// Appends one timestamped line. Never fails: a log that cannot be written is not worth an error.

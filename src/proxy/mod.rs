@@ -325,7 +325,7 @@ impl Drop for Running {
 }
 
 /// Listens on port 443 and points Roblox's asset hosts at this PC. Fails when the hosts
-/// file or the port cannot be taken, which is what happens when rbxcache is not an administrator.
+/// file or the port cannot be taken, which is what happens when Liquinox is not an administrator.
 pub fn start(rules: Vec<Rule>, swaps: Vec<Swap>, note: Arc<Note>) -> Result<Running, String> {
     #[cfg(not(windows))]
     {
@@ -392,7 +392,7 @@ fn serve(live: &Gate, note: &Arc<Note>, stop: &Arc<AtomicBool>, ready: std::sync
     let result: Result<(), String> = rt.block_on(async move {
         let v4 = tokio::net::TcpListener::bind("127.0.0.1:443")
             .await
-            .map_err(|_| "Port 443 is in use, or rbxcache is not running as administrator.".to_string())?;
+            .map_err(|_| "Port 443 is in use, or Liquinox is not running as administrator.".to_string())?;
         let v6 = tokio::net::TcpListener::bind("[::1]:443").await.ok();
         hosts::install(&addresses.keys().cloned().collect::<Vec<_>>(), v6.is_some())?;
         note.push("Listening. Start Roblox again so it uses the proxy.".into());

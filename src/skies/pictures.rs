@@ -4,17 +4,17 @@
 //!
 //! A sky comes in by choosing a folder (`import`). Its six pictures are found by name, either
 //! the words (back, front, top...) or Roblox's own (`SkyboxBk`, `sky512_ft`); a folder of such
-//! folders adds each one. Each face is kept under rbxcache's data folder, `skies/pictures/<id>`,
+//! folders adds each one. Each face is kept under Liquinox's data folder, `skies/pictures/<id>`,
 //! twice: as a 1024 x 1024 PNG, for the picks on the Skies page and for Rivals, and as the
 //! texture Roblox draws, a DDS file laid out exactly as Roblox's own `sky512_*.tex` are (DXT1,
 //! 1024 x 1024, all eleven mipmaps), made once at import so applying takes moments.
 //!
 //! Applying one (`apply`) writes those textures over `PlatformContent/pc/textures/sky/` in every
 //! Roblox install and into each launcher's mods folder. Roblox's own textures, and any a mods
-//! folder held of the user's own, are kept beside them as `.rbxcache.bak` the first time they are
+//! folder held of the user's own, are kept beside them as `.liquinox.bak` the first time they are
 //! written over, and `turn_off` puts them back. Which sky is on, and the checksum of every
-//! texture rbxcache wrote, are kept in `skies/pictures/on.json`, so a texture is only ever taken
-//! for rbxcache's when it is one. Roblox reads these textures when it starts, so it is not closed:
+//! texture Liquinox wrote, are kept in `skies/pictures/on.json`, so a texture is only ever taken
+//! for Liquinox's when it is one. Roblox reads these textures when it starts, so it is not closed:
 //! the sky shows the next time it starts. Only games with no sky of their own show it; an animated
 //! sky still draws over it in the games where it draws.
 //!
@@ -46,7 +46,7 @@ const SIDE: u32 = 1024;
 /// How many pictures are read from one folder at most, so a huge folder is not read whole.
 const MOST_FILES: usize = 200;
 
-/// A picture sky kept in rbxcache.
+/// A picture sky kept in Liquinox.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Picture {
     /// The name of its folder, which is also what it is called.
@@ -55,7 +55,7 @@ pub struct Picture {
     pub preview: PathBuf,
 }
 
-/// What `on.json` keeps: the sky on the clients, and the checksums of the textures rbxcache
+/// What `on.json` keeps: the sky on the clients, and the checksums of the textures Liquinox
 /// wrote, so they are told from Roblox's own and from a mods folder's.
 #[derive(Default, Serialize, Deserialize)]
 struct On {
@@ -255,7 +255,7 @@ fn dds(picture: &RgbaImage) -> Vec<u8> {
     out
 }
 
-/// Removes a picture sky from rbxcache. One that is on stays on the clients until another is
+/// Removes a picture sky from Liquinox. One that is on stays on the clients until another is
 /// applied or it is turned off.
 pub fn remove(id: &str) -> Result<()> {
     let root = store()?;
@@ -281,7 +281,7 @@ fn sky_folder(root: &Path) -> PathBuf {
 
 #[cfg(windows)]
 fn backup_of(path: &Path) -> PathBuf {
-    PathBuf::from(format!("{}.rbxcache.bak", path.display()))
+    PathBuf::from(format!("{}.liquinox.bak", path.display()))
 }
 
 /// Every folder the sky textures go into: each install's, and each launcher's mods folder once.
@@ -304,7 +304,7 @@ fn targets() -> Result<Vec<PathBuf>> {
 }
 
 /// Puts the picture sky `id` in every Roblox client in place of Roblox's own sky. What was there
-/// is kept beside it the first time, unless rbxcache wrote it.
+/// is kept beside it the first time, unless Liquinox wrote it.
 pub fn apply(id: &str) -> Result<String> {
     #[cfg(not(windows))]
     {
@@ -333,7 +333,7 @@ pub fn apply(id: &str) -> Result<String> {
                 for (face, data) in &faces {
                     let target = folder.join(format!("sky512_{face}.tex"));
                     let backup = backup_of(&target);
-                    // What was there is kept once, unless rbxcache put it there.
+                    // What was there is kept once, unless Liquinox put it there.
                     if !backup.exists() {
                         if let Ok(old) = std::fs::read(&target) {
                             if !on.written.contains(&digest(&old)) {
@@ -363,7 +363,7 @@ pub fn apply(id: &str) -> Result<String> {
 }
 
 /// Puts Roblox's own sky back in every client: what was kept is put back, and where nothing was
-/// kept a texture rbxcache wrote is removed (a mods folder then falls back on the install's).
+/// kept a texture Liquinox wrote is removed (a mods folder then falls back on the install's).
 pub fn turn_off() -> Result<String> {
     #[cfg(not(windows))]
     {
@@ -400,7 +400,7 @@ pub fn turn_off() -> Result<String> {
 }
 
 /// Writes the config that puts picture sky `id` over every Rivals skybox, and returns its path.
-/// Its pictures are copied beside it, so it keeps working if the sky is removed from rbxcache.
+/// Its pictures are copied beside it, so it keeps working if the sky is removed from Liquinox.
 pub fn rivals_config(id: &str) -> Result<PathBuf> {
     let source = store()?.join(id);
     let dir = store()?.join("rivals");
@@ -440,7 +440,7 @@ mod tests {
     /// and a folder short of one face, or using one picture twice, holds no sky.
     #[test]
     fn faces_are_found_by_name() {
-        let dir = std::env::temp_dir().join(format!("rbxcache-faces-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("liquinox-faces-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         for name in ["SkyboxBk.png", "SkyboxDn.png", "sky_front.jpg", "Left.png", "right.webp", "notes.txt", "backstory.png"] {
@@ -464,7 +464,7 @@ mod tests {
     #[test]
     #[ignore]
     fn a_picture_sky_goes_in_and_comes_back_out() {
-        let local = std::env::temp_dir().join(format!("rbxcache-pictures-{}", std::process::id()));
+        let local = std::env::temp_dir().join(format!("liquinox-pictures-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&local);
         let install = local.join("Roblox/Versions/version-2c6fd5e09aaf4cfa");
         let mods = local.join("Bloxstrap/Modifications");
@@ -527,7 +527,7 @@ mod tests {
             }
         }
         assert_eq!(std::fs::read(sky_folder(&mods).join("sky512_up.tex")).unwrap(), b"the user's own");
-        assert!(!sky_folder(&mods).join("sky512_ft.tex").exists(), "what rbxcache put in the mods folder is gone");
+        assert!(!sky_folder(&mods).join("sky512_ft.tex").exists(), "what Liquinox put in the mods folder is gone");
         assert!(remove("../escape").is_err() && remove("rivals").is_err());
         let _ = std::fs::remove_dir_all(&local);
     }

@@ -18,10 +18,10 @@
 //! Roblox's globals), and its records are pointed at it with a fresh digest. `patch` is the general form the look uses: it hands
 //! each shader to a closure and appends what comes back, saying where each new one went.
 //!
-//! Compiling runs several shaders at once (up to twelve, leaving two threads free), each in its own rbxcache process
+//! Compiling runs several shaders at once (up to twelve, leaving two threads free), each in its own Liquinox process
 //! (`compile_in_worker`, started with `WORKER_FLAG` and handled by `worker_main`), because d3dcompiler works partly one compile at
 //! a time within a process: measured on 18 Nov 2026, six at once in processes ran about 3.7 times as fast as one after another,
-//! against about 2 times for six threads. Source and result pass through `rbxcache-shaders` in the temp folder; under `cargo test`
+//! against about 2 times for six threads. Source and result pass through `liquinox-shaders` in the temp folder; under `cargo test`
 //! the compile runs in-process. A worker that dies is reported, not compiled again in here, as it would take this process down the
 //! same way. Compiled shaders are kept in `shader-cache` in the app's data folder, named by an MD5 of target and HLSL, written
 //! beside and renamed into place; `trim_cache` brings the folder back to 64 MB, oldest first, once it passes 96 MB. The
@@ -134,7 +134,7 @@ pub(super) fn ao_family(name: &str) -> bool {
     matches!(name, "SSAOCompositFS" | "HbaoCompositFS" | "HbaoCompositClippedFS")
 }
 
-/// The records rbxcache rebuilds: the sky shaders, the final screen passes and the ambient
+/// The records Liquinox rebuilds: the sky shaders, the final screen passes and the ambient
 /// occlusion passes.
 fn sky_records(data: &[u8]) -> Result<Vec<SkyRecord>> {
     Ok(records_of(data)?.into_iter().filter_map(|(record, sky)| sky.then_some(record)).collect())
@@ -160,7 +160,7 @@ fn records_of(data: &[u8]) -> Result<Vec<(SkyRecord, bool)>> {
     Ok(out)
 }
 
-/// Whether the pack is one rbxcache rebuilt rather than Roblox's own. In Roblox's pack the
+/// Whether the pack is one Liquinox rebuilt rather than Roblox's own. In Roblox's pack the
 /// shaders lie end to end from the record table to the end of the file, each one used. A rebuild
 /// adds its shaders after all of that and points the records at them, which leaves the ones they
 /// replaced lying unused: a gap.
@@ -288,7 +288,7 @@ fn compile_shader(name: &str, source: &str, target: &str) -> Result<Vec<u8>> {
     Ok(code)
 }
 
-/// Compiled shaders are kept in rbxcache's data folder, named by a hash of their HLSL and
+/// Compiled shaders are kept in Liquinox's data folder, named by a hash of their HLSL and
 /// target, so building a sky again (after a Roblox update, or going back to one) skips the
 /// compiler, which takes seconds a shader for the bigger skies. Any change to a sky's HLSL
 /// changes the name, so a stale shader is never reused.
@@ -333,7 +333,7 @@ fn trim_cache() {
     }
 }
 
-/// The first argument a shader-compiling worker is started with: `rbxcache WORKER_FLAG <target>
+/// The first argument a shader-compiling worker is started with: `liquinox WORKER_FLAG <target>
 /// <in.hlsl> <out.dxbc>`.
 pub const WORKER_FLAG: &str = "--sky-compile-worker";
 
@@ -367,7 +367,7 @@ fn compile_source(source: &str, target: &str) -> Result<Vec<u8>> {
     d3d::compile(source, "main", target)
 }
 
-/// Compiles HLSL in a separate rbxcache process. d3dcompiler works partly one compile at a time
+/// Compiles HLSL in a separate Liquinox process. d3dcompiler works partly one compile at a time
 /// within a process, so shaders compiled side by side each in its own process finish far sooner
 /// (measured on 18 Nov 2026: six at once about 3.7 times as fast as one after another, against
 /// about 2 times for six threads). `None` when no worker could be run, so the caller compiles
@@ -376,7 +376,7 @@ fn compile_source(source: &str, target: &str) -> Result<Vec<u8>> {
 fn compile_in_worker(source: &str, target: &str) -> Option<Result<Vec<u8>>> {
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     let exe = std::env::current_exe().ok()?;
-    let dir = std::env::temp_dir().join("rbxcache-shaders");
+    let dir = std::env::temp_dir().join("liquinox-shaders");
     std::fs::create_dir_all(&dir).ok()?;
     let stamp = format!("{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed));
     let input = dir.join(format!("{stamp}.hlsl"));
@@ -501,7 +501,7 @@ pub fn rebuild(original: &[u8], effect: &EffectSrc, tracker: Option<&Tracker>) -
     let mut compiled = compile_all(&jobs, effect, tracker);
     trim_cache();
     // The final screen passes get the sky's grade, if it has one, spliced onto Roblox's own code
-    // (rbxcache has no HLSL for them). One that cannot take it is left as Roblox has it. Two
+    // (Liquinox has no HLSL for them). One that cannot take it is left as Roblox has it. Two
     // builds of the grade, for passes without and with a BlurEffect's blur, then the deeper AO.
     let grades = match effect.post {
         Some(_) => {

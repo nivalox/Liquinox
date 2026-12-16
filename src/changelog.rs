@@ -8,7 +8,7 @@
 //! date as `YYYY-MM-DD`, and the list of changes as sentences. `parse` reads it and sorts it newest first with
 //! `update::newer`, whatever order the file is in. `bundled` is the copy taken in by `include_str!` at build time;
 //! the window shows it on the Info page, and at launch shows this version's changes after a first install or
-//! every version since `settings.seen_version` after an update. `rbxcache changelog` prints it.
+//! every version since `settings.seen_version` after an update. `liquinox changelog` prints it.
 //!
 //! `fetch` reads the file from the `main` branch on raw.githubusercontent.com, with a 10 second timeout, and
 //! `between` keeps the versions after the running one up to and including the latest release; `update::latest`
@@ -31,7 +31,7 @@ use serde::Deserialize;
 use std::time::Duration;
 
 const BUNDLED: &str = include_str!("../changelog.json");
-const LATEST: &str = "https://raw.githubusercontent.com/PirxcyFinal/rbxcache/main/changelog.json";
+const LATEST: &str = "https://raw.githubusercontent.com/nivalox/Liquinox/main/changelog.json";
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 pub struct Version {
@@ -67,7 +67,7 @@ pub fn bundled() -> Vec<Version> {
 /// The changelog as it is on GitHub now.
 pub fn fetch() -> Result<Vec<Version>> {
     let response =
-        ureq::get(LATEST).set("User-Agent", "rbxcache").timeout(Duration::from_secs(10)).call().context("could not fetch the changelog")?;
+        ureq::get(LATEST).set("User-Agent", "liquinox").timeout(Duration::from_secs(10)).call().context("could not fetch the changelog")?;
     parse(&response.into_string().context("could not read the changelog")?)
 }
 

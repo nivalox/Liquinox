@@ -61,7 +61,7 @@ jobs:
             exit 1
           fi
           echo "VERSION=$version" >> "$GITHUB_ENV"
-          echo "ASSET=rbxcache-$version-${{ matrix.platform }}${{ matrix.extension }}" >> "$GITHUB_ENV"
+          echo "ASSET=liquinox-$version-${{ matrix.platform }}${{ matrix.extension }}" >> "$GITHUB_ENV"
 
       - run: cargo fmt --check
       - run: cargo test --release --locked --target ${{ matrix.target }}
@@ -70,10 +70,10 @@ jobs:
 
       - name: Check the binary runs
         run: |
-          binary="target/${{ matrix.target }}/release/rbxcache${{ runner.os == 'Windows' && '.exe' || '' }}"
+          binary="target/${{ matrix.target }}/release/liquinox${{ runner.os == 'Windows' && '.exe' || '' }}"
           "$binary" --version > version.txt
           cat version.txt
-          grep -q "rbxcache $VERSION" version.txt
+          grep -q "liquinox $VERSION" version.txt
           "$binary" changelog > changes.txt
           grep -q "^$VERSION" changes.txt
 
@@ -81,35 +81,35 @@ jobs:
         if: runner.os != 'macOS'
         run: |
           mkdir dist
-          cp "target/${{ matrix.target }}/release/rbxcache${{ runner.os == 'Windows' && '.exe' || '' }}" "dist/$ASSET"
+          cp "target/${{ matrix.target }}/release/liquinox${{ runner.os == 'Windows' && '.exe' || '' }}" "dist/$ASSET"
 
       # macOS gets an app bundle in a disk image: the bundle is what Finder can
       # open, and Apple silicon refuses to run code that is not at least ad-hoc signed.
       - name: Package (macOS)
         if: runner.os == 'macOS'
         run: |
-          app="dist/image/rbxcache.app"
+          app="dist/image/liquinox.app"
           mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-          cp "target/${{ matrix.target }}/release/rbxcache" "$app/Contents/MacOS/rbxcache"
+          cp "target/${{ matrix.target }}/release/liquinox" "$app/Contents/MacOS/liquinox"
 
-          "$app/Contents/MacOS/rbxcache" icon icon.png --size 1024
+          "$app/Contents/MacOS/liquinox" icon icon.png --size 1024
           mkdir icon.iconset
           for size in 16 32 128 256 512; do
             sips -z $size $size icon.png --out "icon.iconset/icon_${size}x${size}.png" > /dev/null
             sips -z $((size * 2)) $((size * 2)) icon.png --out "icon.iconset/icon_${size}x${size}@2x.png" > /dev/null
           done
-          iconutil -c icns icon.iconset -o "$app/Contents/Resources/rbxcache.icns"
+          iconutil -c icns icon.iconset -o "$app/Contents/Resources/liquinox.icns"
 
           cat > "$app/Contents/Info.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0">
           <dict>
-            <key>CFBundleName</key><string>rbxcache</string>
-            <key>CFBundleDisplayName</key><string>rbxcache</string>
-            <key>CFBundleIdentifier</key><string>dev.pirxcy.rbxcache</string>
-            <key>CFBundleExecutable</key><string>rbxcache</string>
-            <key>CFBundleIconFile</key><string>rbxcache</string>
+            <key>CFBundleName</key><string>Liquinox</string>
+            <key>CFBundleDisplayName</key><string>Liquinox</string>
+            <key>CFBundleIdentifier</key><string>dev.nivalox.liquinox</string>
+            <key>CFBundleExecutable</key><string>liquinox</string>
+            <key>CFBundleIconFile</key><string>liquinox</string>
             <key>CFBundlePackageType</key><string>APPL</string>
             <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
             <key>CFBundleShortVersionString</key><string>$VERSION</string>
@@ -125,7 +125,7 @@ jobs:
           ln -s /Applications dist/image/Applications
           # On the hosted runners this now and then fails with "Resource busy"; a second go gets through.
           for attempt in 1 2 3; do
-            hdiutil create -volname "rbxcache $VERSION" -srcfolder dist/image -ov -format UDZO "dist/$ASSET" && break
+            hdiutil create -volname "Liquinox $VERSION" -srcfolder dist/image -ov -format UDZO "dist/$ASSET" && break
             test $attempt -lt 3
             sleep 5
           done
@@ -139,21 +139,21 @@ jobs:
           hdiutil verify "dist/$ASSET"
           mkdir mounted
           hdiutil attach -nobrowse -readonly -mountpoint mounted "dist/$ASSET"
-          app="mounted/rbxcache.app"
+          app="mounted/liquinox.app"
           plutil -lint "$app/Contents/Info.plist"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = "$VERSION"
-          file "$app/Contents/MacOS/rbxcache" > file.txt
+          file "$app/Contents/MacOS/liquinox" > file.txt
           cat file.txt
           grep -q "Mach-O 64-bit executable ${{ matrix.arch }}" file.txt
-          test "$(lipo -archs "$app/Contents/MacOS/rbxcache")" = "${{ matrix.arch }}"
-          test -s "$app/Contents/Resources/rbxcache.icns"
+          test "$(lipo -archs "$app/Contents/MacOS/liquinox")" = "${{ matrix.arch }}"
+          test -s "$app/Contents/Resources/liquinox.icns"
           codesign --verify --deep --strict --verbose=2 "$app"
           # Run it from the image, as someone who has just opened the download would.
-          "$app/Contents/MacOS/rbxcache" --version > mounted-version.txt
-          grep -q "rbxcache $VERSION" mounted-version.txt
-          "$app/Contents/MacOS/rbxcache" packs
+          "$app/Contents/MacOS/liquinox" --version > mounted-version.txt
+          grep -q "liquinox $VERSION" mounted-version.txt
+          "$app/Contents/MacOS/liquinox" packs
           # Open the window and see that it stays up.
-          "$app/Contents/MacOS/rbxcache" gui --tab info &
+          "$app/Contents/MacOS/liquinox" gui --tab info &
           pid=$!
           sleep 12
           kill -0 $pid

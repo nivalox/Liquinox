@@ -758,7 +758,7 @@ mod tests {
 
     #[test]
     fn the_games_joined_lately_are_read_from_logs_that_are_not_all_text() {
-        let dir = std::env::temp_dir().join(format!("rbxcache-place-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("liquinox-place-test-{}", std::process::id()));
         let logs = dir.join("logs");
         std::fs::create_dir_all(&logs).unwrap();
         assert!(recent_place_ids(&dir).is_empty());
@@ -780,7 +780,7 @@ mod tests {
 
     #[test]
     fn clearing_removes_the_cache_and_nothing_else() {
-        let dir = std::env::temp_dir().join(format!("rbxcache-clear-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("liquinox-clear-test-{}", std::process::id()));
         let blobs = dir.join("rbx-storage");
         std::fs::create_dir_all(blobs.join("ab")).unwrap();
         std::fs::create_dir_all(blobs.join("0F")).unwrap();

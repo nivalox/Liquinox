@@ -1,31 +1,31 @@
-//! Making the system open `.pirxcy` files with rbxcache, for this user only (no administrator
+//! Making the system open `.liquinox` files with Liquinox, for this user only (no administrator
 //! needed). Run at each start, so a new or moved copy takes them over. Whatever the platform,
-//! opening one runs `rbxcache open <file>`, which hands the file to a window already open or
+//! opening one runs `liquinox open <file>`, which hands the file to a window already open or
 //! opens one; the sky inside is only kept once the user says yes in the window.
 //!
-//! `main` calls `register` on a thread of its own when the window or `rbxcache open` starts without `--dir`, and
+//! `main` calls `register` on a thread of its own when the window or `liquinox open` starts without `--dir`, and
 //! waits for it before exiting. A copy pointed at another cache (a test copy, say) leaves the file type with
-//! the real one. A failure is written to the log and the app carries on; `.pirxcy` files then open with
+//! the real one. A failure is written to the log and the app carries on; `.liquinox` files then open with
 //! whatever owned them before.
 //!
-//! Windows: `register` sets the default value of four keys under HKEY_CURRENT_USER\Software\Classes: `.pirxcy`
-//! (pointing at `rbxcache.pirxcy`), `rbxcache.pirxcy` itself, its `DefaultIcon`, and its `shell\open\command`,
+//! Windows: `register` sets the default value of four keys under HKEY_CURRENT_USER\Software\Classes: `.liquinox`
+//! (pointing at `liquinox.liquinox`), `liquinox.liquinox` itself, its `DefaultIcon`, and its `shell\open\command`,
 //! which runs this exe with `open "%1"`. It reads the four first, and when they already hold this copy's values
 //! it writes nothing and Explorer is not asked to look again; otherwise it writes them and calls
 //! `SHChangeNotify` so Explorer picks the change up. The exe carries no icon of its own, so the files' icon is
-//! `pirxcy.ico` in the data folder, built by `icon_ico` (sizes 16 to 256, each a PNG of `theme::app_icon`) and
+//! `liquinox.ico` in the data folder, built by `icon_ico` (sizes 16 to 256, each a PNG of `theme::app_icon`) and
 //! rewritten, atomically, only when its bytes differ.
 //!
-//! Linux: a MIME type `application/x-pirxcy` for `*.pirxcy` (a kind of zip) in `mime/packages`, a desktop entry
+//! Linux: a MIME type `application/x-liquinox` for `*.liquinox` (a kind of zip) in `mime/packages`, a desktop entry
 //! hidden from menus (`NoDisplay`) in `applications`, and the icon under `icons/hicolor`, all under
-//! `$XDG_DATA_HOME`, the parent of rbxcache's own data folder. Then `update-mime-database` must succeed;
+//! `$XDG_DATA_HOME`, the parent of Liquinox's own data folder. Then `update-mime-database` must succeed;
 //! `update-desktop-database`, `xdg-mime default` and `gtk-update-icon-cache` are tried and only logged if they
 //! fail, since the entry is found anyway when the desktop next reads its folder.
 //!
 //! macOS: Finder hands an opened file to an app as an Apple event, which the window cannot take (winit gets no
-//! open-file events), so a small AppleScript app, `~/Applications/rbxcache opener.app`, owns `.pirxcy` and passes
+//! open-file events), so a small AppleScript app, `~/Applications/liquinox opener.app`, owns `.liquinox` and passes
 //! each file on. `platform::build` deletes any old copy, compiles the script with `osacompile`, edits its
-//! Info.plist with `plutil` (bundle id, the exported `dev.pirxcy.rbxcache.pirxcy` type, `LSUIElement` so it stays
+//! Info.plist with `plutil` (bundle id, the exported `dev.nivalox.liquinox.liquinox` type, `LSUIElement` so it stays
 //! out of the Dock), gives it the app's icon through `sips` when that works, and signs it again ad hoc, because a
 //! changed Info.plist breaks the signature and Apple silicon runs nothing whose signature does not hold.
 //! `lsregister -f` then registers it.
@@ -44,7 +44,7 @@
 use anyhow::Context;
 use anyhow::{bail, Result};
 
-/// The app's icon as a PNG of `size` pixels square, for `.pirxcy` files.
+/// The app's icon as a PNG of `size` pixels square, for `.liquinox` files.
 fn icon_png(size: u32) -> Result<Vec<u8>> {
     let pixels =
         image::RgbaImage::from_raw(size, size, crate::theme::app_icon(size)).ok_or_else(|| anyhow::anyhow!("the icon has the wrong size"))?;
@@ -77,7 +77,7 @@ fn icon_ico() -> Result<Vec<u8>> {
     Ok(ico)
 }
 
-/// Makes `.pirxcy` files open with this copy of rbxcache.
+/// Makes `.liquinox` files open with this copy of Liquinox.
 #[cfg(windows)]
 pub fn register() -> Result<()> {
     #[link(name = "advapi32")]
@@ -96,8 +96,8 @@ pub fn register() -> Result<()> {
     const SHCNE_ASSOCCHANGED: i32 = 0x0800_0000;
     let exe = std::env::current_exe()?;
     let command = format!("\"{}\" open \"%1\"", exe.display());
-    // The icon .pirxcy files show, kept in the data folder (the exe carries no icon of its own).
-    let icon = crate::protection::data_dir()?.join("pirxcy.ico");
+    // The icon .liquinox files show, kept in the data folder (the exe carries no icon of its own).
+    let icon = crate::protection::data_dir()?.join("liquinox.ico");
     let ico = icon_ico()?;
     if std::fs::read(&icon).ok().as_deref() != Some(&ico[..]) {
         std::fs::create_dir_all(icon.parent().unwrap_or(&icon))?;
@@ -105,10 +105,10 @@ pub fn register() -> Result<()> {
     }
     let icon = icon.display().to_string();
     let keys = [
-        (r"Software\Classes\.pirxcy", "rbxcache.pirxcy"),
-        (r"Software\Classes\rbxcache.pirxcy", "rbxcache sky"),
-        (r"Software\Classes\rbxcache.pirxcy\DefaultIcon", icon.as_str()),
-        (r"Software\Classes\rbxcache.pirxcy\shell\open\command", command.as_str()),
+        (r"Software\Classes\.liquinox", "liquinox.liquinox"),
+        (r"Software\Classes\liquinox.liquinox", "Liquinox sky"),
+        (r"Software\Classes\liquinox.liquinox\DefaultIcon", icon.as_str()),
+        (r"Software\Classes\liquinox.liquinox\shell\open\command", command.as_str()),
     ];
     let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
     let read = |key: &str| {
@@ -129,15 +129,15 @@ pub fn register() -> Result<()> {
         // Creates the key if it is not there yet.
         let status = unsafe { RegSetKeyValueW(CURRENT_USER, key.as_ptr(), std::ptr::null(), REG_SZ, value.as_ptr(), (value.len() * 2) as u32) };
         if status != 0 {
-            bail!("could not register .pirxcy files with Windows (error {status})");
+            bail!("could not register .liquinox files with Windows (error {status})");
         }
     }
     unsafe { SHChangeNotify(SHCNE_ASSOCCHANGED, 0, std::ptr::null(), std::ptr::null()) };
     Ok(())
 }
 
-/// Makes `.pirxcy` files open with this copy of rbxcache. The system tools this takes run for a
-/// second or so, so it is done again only when rbxcache runs from somewhere new, or what it made
+/// Makes `.liquinox` files open with this copy of Liquinox. The system tools this takes run for a
+/// second or so, so it is done again only when Liquinox runs from somewhere new, or what it made
 /// has gone.
 #[cfg(unix)]
 pub fn register() -> Result<()> {
@@ -170,10 +170,10 @@ mod platform {
 
     const LSREGISTER: &str = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister";
 
-    /// The app that owns `.pirxcy` files.
+    /// The app that owns `.liquinox` files.
     pub fn made() -> Result<PathBuf> {
         let home = std::env::var_os("HOME").context("HOME is not set")?;
-        Ok(Path::new(&home).join("Applications").join("rbxcache opener.app"))
+        Ok(Path::new(&home).join("Applications").join("Liquinox opener.app"))
     }
 
     pub fn register(exe: &Path) -> Result<()> {
@@ -183,8 +183,8 @@ mod platform {
         run(LSREGISTER, &["-f".as_ref(), app.as_os_str()])
     }
 
-    /// Builds the AppleScript app at `app`: opened with files, it runs `rbxcache open` on each;
-    /// opened on its own, it starts rbxcache. It stays out of the Dock while it works.
+    /// Builds the AppleScript app at `app`: opened with files, it runs `liquinox open` on each;
+    /// opened on its own, it starts Liquinox. It stays out of the Dock while it works.
     pub fn build(app: &Path, exe: &Path) -> Result<()> {
         let _ = std::fs::remove_dir_all(app);
         // An AppleScript string: a backslash or a quote in the path is escaped.
@@ -214,24 +214,24 @@ mod platform {
             .and_then(|()| run("sips", &["-s".as_ref(), "format".as_ref(), "icns".as_ref(), png.as_os_str(), "--out".as_ref(), icns.as_os_str()]));
         let _ = std::fs::remove_file(&png);
         let document = if iconned.is_ok() {
-            r#"[{"CFBundleTypeName":"rbxcache sky","CFBundleTypeRole":"Viewer","LSHandlerRank":"Owner","CFBundleTypeIconFile":"applet","LSItemContentTypes":["dev.pirxcy.rbxcache.pirxcy"]}]"#
+            r#"[{"CFBundleTypeName":"Liquinox sky","CFBundleTypeRole":"Viewer","LSHandlerRank":"Owner","CFBundleTypeIconFile":"applet","LSItemContentTypes":["dev.nivalox.liquinox.liquinox"]}]"#
         } else {
-            r#"[{"CFBundleTypeName":"rbxcache sky","CFBundleTypeRole":"Viewer","LSHandlerRank":"Owner","LSItemContentTypes":["dev.pirxcy.rbxcache.pirxcy"]}]"#
+            r#"[{"CFBundleTypeName":"Liquinox sky","CFBundleTypeRole":"Viewer","LSHandlerRank":"Owner","LSItemContentTypes":["dev.nivalox.liquinox.liquinox"]}]"#
         };
         for (key, kind, value) in [
-            ("CFBundleIdentifier", "-string", "dev.pirxcy.rbxcache.opener"),
+            ("CFBundleIdentifier", "-string", "dev.nivalox.liquinox.opener"),
             ("LSUIElement", "-bool", "YES"),
             (
                 "UTExportedTypeDeclarations",
                 "-json",
-                r#"[{"UTTypeIdentifier":"dev.pirxcy.rbxcache.pirxcy","UTTypeDescription":"rbxcache sky","UTTypeConformsTo":["public.data","public.archive"],"UTTypeTagSpecification":{"public.filename-extension":["pirxcy"]}}]"#,
+                r#"[{"UTTypeIdentifier":"dev.nivalox.liquinox.liquinox","UTTypeDescription":"Liquinox sky","UTTypeConformsTo":["public.data","public.archive"],"UTTypeTagSpecification":{"public.filename-extension":["pirxcy"]}}]"#,
             ),
             ("CFBundleDocumentTypes", "-json", document),
         ] {
             run("plutil", &["-replace".as_ref(), key.as_ref(), kind.as_ref(), value.as_ref(), plist.as_os_str()])?;
         }
         // A changed Info.plist breaks the bundle's signature, and Apple silicon runs nothing whose
-        // signature does not hold, so it is signed again, ad hoc like rbxcache itself.
+        // signature does not hold, so it is signed again, ad hoc like Liquinox itself.
         run("codesign", &["--force".as_ref(), "--deep".as_ref(), "--sign".as_ref(), "-".as_ref(), app.as_os_str()])
     }
 }
@@ -242,15 +242,15 @@ mod platform {
     use anyhow::{Context, Result};
     use std::path::{Path, PathBuf};
 
-    const MIME: &str = "application/x-pirxcy";
-    const DESKTOP: &str = "rbxcache-pirxcy.desktop";
+    const MIME: &str = "application/x-liquinox";
+    const DESKTOP: &str = "liquinox-pirxcy.desktop";
 
-    /// The XDG data folder, which holds rbxcache's own.
+    /// The XDG data folder, which holds Liquinox's own.
     fn base() -> Result<PathBuf> {
         Ok(crate::protection::data_dir()?.parent().context("no data folder")?.to_path_buf())
     }
 
-    /// The desktop entry that opens `.pirxcy` files.
+    /// The desktop entry that opens `.liquinox` files.
     pub fn made() -> Result<PathBuf> {
         Ok(base()?.join("applications").join(DESKTOP))
     }
@@ -284,15 +284,15 @@ mod platform {
         let mime = format!(
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
              <mime-info xmlns=\"http://www.freedesktop.org/standards/shared-mime-info\">\n  \
-             <mime-type type=\"{MIME}\">\n    <comment>rbxcache sky</comment>\n    <sub-class-of type=\"application/zip\"/>\n    \
-             <glob pattern=\"*.pirxcy\"/>\n  </mime-type>\n</mime-info>\n"
+             <mime-type type=\"{MIME}\">\n    <comment>Liquinox sky</comment>\n    <sub-class-of type=\"application/zip\"/>\n    \
+             <glob pattern=\"*.liquinox\"/>\n  </mime-type>\n</mime-info>\n"
         );
         let desktop = format!(
-            "[Desktop Entry]\nType=Application\nName=rbxcache\nComment=Adds a .pirxcy sky to rbxcache\nExec={} open %f\nMimeType={MIME};\n\
+            "[Desktop Entry]\nType=Application\nName=Liquinox\nComment=Adds a .liquinox sky to liquinox\nExec={} open %f\nMimeType={MIME};\n\
              NoDisplay=true\nTerminal=false\n",
             exec_quote(exe)
         );
-        for (path, text) in [(base.join("mime/packages/rbxcache-pirxcy.xml"), mime), (base.join("applications").join(DESKTOP), desktop)] {
+        for (path, text) in [(base.join("mime/packages/liquinox-pirxcy.xml"), mime), (base.join("applications").join(DESKTOP), desktop)] {
             std::fs::create_dir_all(path.parent().context("no folder")?)?;
             std::fs::write(&path, text).with_context(|| format!("writing {}", path.display()))?;
         }
@@ -339,37 +339,37 @@ mod tests {
     fn linux_gets_a_mime_type_and_a_desktop_entry() {
         use super::platform::{exec_quote, write};
         use std::path::Path;
-        assert_eq!(exec_quote(Path::new("/home/a b/rbxcache")), "\"/home/a b/rbxcache\"");
+        assert_eq!(exec_quote(Path::new("/home/a b/liquinox")), "\"/home/a b/liquinox\"");
         assert_eq!(exec_quote(Path::new("/x/$100%\\y")), "\"/x/\\\\$100%%\\\\\\\\y\"");
-        let base = std::env::temp_dir().join(format!("rbxcache-filetype-{}", std::process::id()));
-        write(&base, Path::new("/opt/rb x/rbxcache")).unwrap();
-        let mime = std::fs::read_to_string(base.join("mime/packages/rbxcache-pirxcy.xml")).unwrap();
-        assert!(mime.contains("<glob pattern=\"*.pirxcy\"/>") && mime.contains("type=\"application/x-pirxcy\""));
-        let desktop = std::fs::read_to_string(base.join("applications/rbxcache-pirxcy.desktop")).unwrap();
-        assert!(desktop.contains("Exec=\"/opt/rb x/rbxcache\" open %f\n"));
-        assert!(desktop.contains("MimeType=application/x-pirxcy;\n"));
+        let base = std::env::temp_dir().join(format!("liquinox-filetype-{}", std::process::id()));
+        write(&base, Path::new("/opt/rb x/liquinox")).unwrap();
+        let mime = std::fs::read_to_string(base.join("mime/packages/liquinox-pirxcy.xml")).unwrap();
+        assert!(mime.contains("<glob pattern=\"*.liquinox\"/>") && mime.contains("type=\"application/x-liquinox\""));
+        let desktop = std::fs::read_to_string(base.join("applications/liquinox-pirxcy.desktop")).unwrap();
+        assert!(desktop.contains("Exec=\"/opt/rb x/liquinox\" open %f\n"));
+        assert!(desktop.contains("MimeType=application/x-liquinox;\n"));
         let _ = std::fs::remove_dir_all(&base);
     }
 
-    /// The opener app builds, says it owns .pirxcy files, and its signature holds. It is built
+    /// The opener app builds, says it owns .liquinox files, and its signature holds. It is built
     /// in a scratch folder and not registered, so this leaves the Mac as it was.
     #[cfg(target_os = "macos")]
     #[test]
     fn macos_gets_an_opener_app() {
-        let dir = std::env::temp_dir().join(format!("rbxcache-filetype-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("liquinox-filetype-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let app = dir.join("rbxcache opener.app");
-        super::platform::build(&app, std::path::Path::new("/Applications/rb \"x\".app/Contents/MacOS/rbxcache")).unwrap();
+        let app = dir.join("Liquinox opener.app");
+        super::platform::build(&app, std::path::Path::new("/Applications/rb \"x\".app/Contents/MacOS/liquinox")).unwrap();
         let plist = app.join("Contents/Info.plist");
         let read = |key: &str| {
             let out = std::process::Command::new("plutil").args(["-extract", key, "json", "-o", "-"]).arg(&plist).output().unwrap();
             String::from_utf8_lossy(&out.stdout).into_owned()
         };
-        assert!(read("CFBundleDocumentTypes").contains("dev.pirxcy.rbxcache.pirxcy"));
+        assert!(read("CFBundleDocumentTypes").contains("dev.nivalox.liquinox.liquinox"));
         assert!(read("UTExportedTypeDeclarations").contains("pirxcy"));
         // plutil writes JSON only for a list or a dictionary, so the plain string is read raw.
         let id = std::process::Command::new("plutil").args(["-extract", "CFBundleIdentifier", "raw", "-o", "-"]).arg(&plist).output().unwrap();
-        assert!(String::from_utf8_lossy(&id.stdout).contains("dev.pirxcy.rbxcache.opener"));
+        assert!(String::from_utf8_lossy(&id.stdout).contains("dev.nivalox.liquinox.opener"));
         let verify = std::process::Command::new("codesign").args(["--verify", "--deep", "--strict"]).arg(&app).output().unwrap();
         assert!(verify.status.success(), "{}", String::from_utf8_lossy(&verify.stderr));
         let _ = std::fs::remove_dir_all(&dir);

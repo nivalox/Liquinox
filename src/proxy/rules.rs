@@ -7,7 +7,7 @@
 
 use serde::{Deserialize, Serialize};
 
-pub const MARK: &str = "rbxcache-proxy";
+pub const MARK: &str = "liquinox-proxy";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]

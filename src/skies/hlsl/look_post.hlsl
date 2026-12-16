@@ -16,7 +16,7 @@
 //
 // BLOOM, FXCOMP, BLUR, LINEAR and NEON say which pass this is (which textures it is given, and
 // whether they hold light or its square root). The pass and its constants are as worked out in
-// SpawnTrap (github.com/Spawnorix/SpawnTrap, MIT, itself built on rbxcache's sky code); CasFilter
+// SpawnTrap (github.com/Spawnorix/SpawnTrap, MIT, itself built on Liquinox's sky code); CasFilter
 // is AMD's FidelityFX CAS. See LICENSE-SpawnTrap.txt and LICENSE-FidelityFX-CAS.txt beside this.
 cbuffer CB0 : register(b0) { float4 G[61]; };
 cbuffer CB1 : register(b1) { float4 P[18]; };

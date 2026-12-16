@@ -12,9 +12,9 @@
 //!
 //! On disk everything is in `<data_dir>/protections/`: one `<entry id in hex>.body` per entry, and `manifest.json`,
 //! which maps each id to its body file and how many times it has been restored. Both are written with
-//! `originals::write_atomically`. `data_dir` is `%LOCALAPPDATA%\rbxcache` on Windows,
-//! `~/Library/Application Support/rbxcache` on macOS, and `$XDG_DATA_HOME/rbxcache` (or
-//! `~/.local/share/rbxcache`) elsewhere. Settings, the log, originals, packs, skies, accounts and the
+//! `originals::write_atomically`. `data_dir` is `%LOCALAPPDATA%\liquinox` on Windows,
+//! `~/Library/Application Support/liquinox` on macOS, and `$XDG_DATA_HOME/liquinox` (or
+//! `~/.local/share/liquinox`) elsewhere. Settings, the log, originals, packs, skies, accounts and the
 //! single-instance port all follow from it, so moving it moves all of them at once.
 //!
 //! What can go wrong. A manifest that cannot be read or parsed makes `load_default` fail; the window then keeps no
@@ -120,7 +120,7 @@ pub fn data_dir() -> Result<PathBuf> {
     #[cfg(all(unix, not(target_os = "macos")))]
     let base =
         std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")));
-    base.map(|p| p.join("rbxcache")).context("no application data directory is available")
+    base.map(|p| p.join("liquinox")).context("no application data directory is available")
 }
 
 #[cfg(test)]
@@ -129,7 +129,7 @@ mod tests {
 
     #[test]
     fn platform_path_ends_in_app_name() {
-        assert!(data_dir().unwrap().ends_with("rbxcache"));
+        assert!(data_dir().unwrap().ends_with("liquinox"));
     }
 
     #[test]

@@ -92,7 +92,7 @@ pub fn encode_ktx2(width: u32, height: u32, rgba: &[u8]) -> Result<Vec<u8>> {
         dfd.extend_from_slice(&255u32.to_le_bytes()); // upper bound
     }
     let mut kvd = Vec::new();
-    let pair = b"KTXwriter\0rbxcache\0";
+    let pair = b"KTXwriter\0liquinox\0";
     kvd.extend_from_slice(&(pair.len() as u32).to_le_bytes());
     kvd.extend_from_slice(pair);
     kvd.resize(kvd.len().next_multiple_of(4), 0);

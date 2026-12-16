@@ -1,11 +1,11 @@
 //! The window: sidebar, entry table, detail panel with previews, the Configs,
 //! Packs and Info pages, menus and dialogs. All of it is in this one file: the app's state, the frame loop,
-//! every page and every dialog. `main` calls [`run`] when rbxcache starts with no command, with `gui`, or with
-//! `open <file.pirxcy>`; the other modules do the work (the cache in `store`, configs in `config`, skies in
+//! every page and every dialog. `main` calls [`run`] when Liquinox starts with no command, with `gui`, or with
+//! `open <file.liquinox>`; the other modules do the work (the cache in `store`, configs in `config`, skies in
 //! `skies`, packs in `packs`, accounts in `account`) and this file asks for it and shows the outcome.
 //!
 //! [`run`] first claims the single-instance port (`instance::claim`). A second copy asks the first to come
-//! forward, handing it the `.pirxcy` it was opened with, and leaves, since two copies would fight over the
+//! forward, handing it the `.liquinox` it was opened with, and leaves, since two copies would fight over the
 //! cache. The first opens the eframe window on Packs, or on the tab named by `--tab`. `App::new` sets the
 //! language first, because it decides the fonts (`i18n::init`, then `theme::apply`), loads the ID map, the
 //! settings, the sky and look last applied, the accounts and the configs used last time, and starts reading the
@@ -38,7 +38,7 @@
 //! rewrites), `settings.json` (loaded configs and their switches, choices between configs, the language, the
 //! Lab tab, close to tray, animations, the last version seen), the ID map at `idmap_path`, protected entries and
 //! kept originals, the accounts, and Roblox's shader packs when a sky or the look is applied. Exports go where
-//! the user's file dialog says. "Open" writes a copy to `rbxcache-preview` in the temporary folder, emptied at
+//! the user's file dialog says. "Open" writes a copy to `liquinox-preview` in the temporary folder, emptied at
 //! each start.
 //!
 //! What can go wrong, and what the code does about it. Roblox writes the cache while the window works on it, so
@@ -147,7 +147,7 @@ const GROUPS: [(&str, &[&str]); 8] = [
 
 /// Opens the window. `tab` names the tab to start on; see [`Tab::named`].
 /// `fetch` is text holding asset IDs to look up on the IDs tab straight away; `open` is a
-/// `.pirxcy` to add, in this window or the one already open.
+/// `.liquinox` to add, in this window or the one already open.
 pub fn run(dir: PathBuf, idmap_path: PathBuf, tab: Option<&str>, fetch: String, open: Option<PathBuf>) -> Result<()> {
     let tab = match tab {
         Some(name) => Tab::named(name).with_context(|| {
@@ -315,7 +315,7 @@ struct Reapplied {
 enum Action {
     Reload,
     OpenFolder,
-    /// Opens rbxcache's log, and its data folder (settings, kept originals, skies).
+    /// Opens Liquinox's log, and its data folder (settings, kept originals, skies).
     OpenLog,
     OpenDataFolder,
     Export,
@@ -396,13 +396,13 @@ enum Action {
     RevealConfig(usize),
     /// Opens a custom or picture sky's folder in the file manager, by its key.
     RevealSky(String),
-    /// Removes the custom sky kept under this name from rbxcache.
+    /// Removes the custom sky kept under this name from Liquinox.
     SkyRemoveCustom(String),
     /// Asks for a folder and adds the picture skies in it (see `skies::pictures`).
     PictureImport,
     /// Puts the picture sky kept under this name in every Roblox client.
     PictureApply(String),
-    /// Removes the picture sky kept under this name from rbxcache.
+    /// Removes the picture sky kept under this name from Liquinox.
     PictureRemove(String),
     /// Puts Roblox's own default sky back in every client.
     PictureOff,
@@ -410,7 +410,7 @@ enum Action {
     PictureRivals,
     /// Pins or unpins a sky, by its key (a short name, `custom:<id>` or `picture:<id>`).
     ToggleFavourite(String),
-    /// Writes the sky, its settings and the look to a `.pirxcy` a friend can open.
+    /// Writes the sky, its settings and the look to a `.liquinox` a friend can open.
     ShareSetup,
     /// Applies the shared setup that was opened.
     ApplySharedSetup,
@@ -861,15 +861,15 @@ struct App {
     look: skies::Options,
     /// The look being applied, until the build ends.
     look_applying: Option<skies::Options>,
-    /// The skies added from `.pirxcy` files, and the dialog that makes one.
+    /// The skies added from `.liquinox` files, and the dialog that makes one.
     custom_skies: Vec<skies::custom::Sky>,
     /// The picture skies kept, and the one on the clients by its name.
     picture_skies: Vec<skies::pictures::Picture>,
     picture_on: Option<String>,
     sky_maker: SkyMaker,
-    /// Opened `.pirxcy` files waiting for the user to say whether to add their skies, first first.
+    /// Opened `.liquinox` files waiting for the user to say whether to add their skies, first first.
     sky_offers: Vec<SkyOffer>,
-    /// A shared setup opened from a `.pirxcy`, waiting for the user to say whether to apply it.
+    /// A shared setup opened from a `.liquinox`, waiting for the user to say whether to apply it.
     setup_offer: Option<skies::share::Shared>,
     /// The sky being set up before it is applied, while its window is open.
     sky_setup: Option<SkySetup>,
@@ -1526,10 +1526,10 @@ impl App {
             Ok(release) if release.is_newer() => {
                 let news: usize = release.news.iter().map(|v| v.changes.len()).sum();
                 let more = if news > 0 { format!(", with {}; see Info", format::count(news, "change", "changes")) } else { String::new() };
-                self.notify(ctx, format!("rbxcache {} is available{more} \u{1F680}", release.version), false);
+                self.notify(ctx, format!("Liquinox {} is available{more} \u{1F680}", release.version), false);
                 self.update = Some(release);
             }
-            Ok(_) if asked => self.notify(ctx, format!("rbxcache {} is the latest release", update::CURRENT), false),
+            Ok(_) if asked => self.notify(ctx, format!("Liquinox {} is the latest release", update::CURRENT), false),
             Err(e) if asked => self.notify(ctx, format!("Could not check for updates: {e}"), true),
             // A check made at startup stays quiet unless there is something to install.
             _ => {}
@@ -2380,8 +2380,8 @@ impl App {
                 let options = self.sky_values(effect, None).1;
                 let setup = skies::share::Shared {
                     name: match effect {
-                        SkyEffect::Off => "rbxcache look".to_string(),
-                        e => format!("rbxcache {}", e.label()),
+                        SkyEffect::Off => "Liquinox look".to_string(),
+                        e => format!("Liquinox {}", e.label()),
                     },
                     author: String::new(),
                     sky: effect.key().to_string(),
@@ -2389,7 +2389,7 @@ impl App {
                     look: self.look.clone(),
                     match_look: self.settings.match_look,
                 };
-                let name = format!("{}.pirxcy", setup.name.replace(' ', "-"));
+                let name = format!("{}.liquinox", setup.name.replace(' ', "-"));
                 let Some(path) =
                     rfd::FileDialog::new().set_title(tr("Share this setup")).set_file_name(name).add_filter("Setup", &["pirxcy"]).save_file()
                 else {
@@ -2495,9 +2495,9 @@ impl App {
                 self.picture_skies.retain(|p| p.id != id);
                 self.sky_pictures.remove(&format!("picture:{id}"));
                 if self.picture_on.as_deref() == Some(id.as_str()) {
-                    "Removed the picture sky from rbxcache. It stays in Roblox until you pick another or use Roblox's own.".into()
+                    "Removed the picture sky from Liquinox. It stays in Roblox until you pick another or use Roblox's own.".into()
                 } else {
-                    "Removed the picture sky from rbxcache.".into()
+                    "Removed the picture sky from Liquinox.".into()
                 }
             }),
             Action::PictureOff => skies::pictures::turn_off().inspect(|message| {
@@ -2572,9 +2572,9 @@ impl App {
                 self.sky_pictures.remove(&format!("custom:{id}"));
                 match (self.sky_on, &self.sky_custom) {
                     (Some(SkyEffect::Custom), Some(on)) if *on == id => {
-                        "Removed the sky from rbxcache. It stays on the Roblox clients until you apply another or turn it off.".into()
+                        "Removed the sky from Liquinox. It stays on the Roblox clients until you apply another or turn it off.".into()
                     }
-                    _ => "Removed the sky from rbxcache.".into(),
+                    _ => "Removed the sky from Liquinox.".into(),
                 }
             }),
             Action::SkyMake => {
@@ -3384,7 +3384,7 @@ impl App {
                 }
                 let mut changed = ui.checkbox(&mut self.settings.animations, tr("Animations")).changed();
                 if self.tray.is_some() {
-                    let hint = "Closing the window keeps rbxcache running in the notification area";
+                    let hint = "Closing the window keeps Liquinox running in the notification area";
                     changed |= ui.checkbox(&mut self.settings.close_to_tray, tr("Close to tray")).on_hover_text(tr(hint)).changed();
                 }
                 if changed {
@@ -3397,7 +3397,7 @@ impl App {
                         if ui.radio(self.settings.language == code, name).clicked() && self.settings.language != code {
                             self.settings.language = code.to_string();
                             self.settings.save();
-                            let note = tr("rbxcache will be in this language the next time it opens.");
+                            let note = tr("Liquinox will be in this language the next time it opens.");
                             self.notify(ui.ctx(), note.to_string(), false);
                             ui.close_menu();
                         }
@@ -3563,7 +3563,7 @@ impl App {
                 let replace = if swappable {
                     replace.on_hover_text(tr("Swap the payload for a file of your choice"))
                 } else {
-                    replace.on_disabled_hover_text(tr("rbxcache does not swap 3D models or meshes"))
+                    replace.on_disabled_hover_text(tr("Liquinox does not swap 3D models or meshes"))
                 };
                 if replace.clicked() {
                     actions.push(Action::Replace);
@@ -3982,9 +3982,9 @@ impl App {
         }
     }
 
-    /// Reads and checks an opened `.pirxcy` and asks whether to add its sky (see
+    /// Reads and checks an opened `.liquinox` and asks whether to add its sky (see
     /// [`App::sky_offer_dialog`]). Nothing is kept until the user says so.
-    /// Routes files dropped onto the window: a `.pirxcy` is offered as a sky or setup, `.json`
+    /// Routes files dropped onto the window: a `.liquinox` is offered as a sky or setup, `.json`
     /// files are added as configs, and a folder is read as a picture sky. Anything else is named
     /// and left.
     fn handle_dropped_files(&mut self, ctx: &egui::Context) {
@@ -4024,12 +4024,12 @@ impl App {
             }
         }
         if !unknown.is_empty() {
-            self.notify(ctx, format!("Could not use {} (drop a .pirxcy, a config .json or a sky folder)", unknown.join(", ")), true);
+            self.notify(ctx, format!("Could not use {} (drop a .liquinox, a config .json or a sky folder)", unknown.join(", ")), true);
         }
     }
 
     fn offer_sky(&mut self, ctx: &egui::Context, file: &Path) {
-        // A .pirxcy is a custom sky or a shared setup; the setup names a built-in sky and the look.
+        // A .liquinox is a custom sky or a shared setup; the setup names a built-in sky and the look.
         let data = std::fs::read(file).ok();
         if let Some(data) = &data {
             if skies::share::is_setup(data) {
@@ -4094,7 +4094,7 @@ impl App {
         let custom = self.sky_custom.as_deref().filter(|_| effect == SkyEffect::Custom);
         let file = match effect {
             SkyEffect::Custom => Some(skies::custom::path(custom.context("the custom sky that is on is not known")?)?),
-            // Only the GIF chosen since rbxcache started is known.
+            // Only the GIF chosen since Liquinox started is known.
             SkyEffect::Gif => {
                 Some(self.sky_gif.clone().context("A GIF sky is on. Choose that GIF again under GIF sky, so it can be built again with the look.")?)
             }
@@ -4157,7 +4157,7 @@ impl App {
     }
 
     /// Starts applying `effect` with its settings at `options`, together with the look; `file` is
-    /// the GIF of a GIF sky or the `.pirxcy` of a custom one.
+    /// the GIF of a GIF sky or the `.liquinox` of a custom one.
     fn start_sky(&mut self, ctx: &egui::Context, effect: SkyEffect, file: Option<PathBuf>, options: skies::Options) {
         if self.sky_job.is_some() {
             return;
@@ -4458,7 +4458,7 @@ impl App {
                         "These skies run extra shader work on every frame, so expect a lower frame rate, most on weaker or non-NVIDIA GPUs. \
                          Turn it off here if the game stutters. Applying rewrites the sky shaders in every Roblox client on this PC \
                          (stock Roblox, Voidstrap, Bloxstrap, Fishstrap, Froststrap) and closes Roblox if it is open; start it again and join a game \
-                         with a visible sky. Everything runs inside rbxcache.",
+                         with a visible sky. Everything runs inside Liquinox.",
                     ))
                     .color(theme::MUTED),
                 )
@@ -4536,7 +4536,7 @@ impl App {
             sky_tiles(ui, rest, busy, &self.sky_pictures, actions);
         }
 
-        // Skies made with Make a sky or added from a .pirxcy, each tagged with who made it.
+        // Skies made with Make a sky or added from a .liquinox, each tagged with who made it.
         let yours: Vec<SkyTile> = self
             .custom_skies
             .iter()
@@ -4561,7 +4561,7 @@ impl App {
                 ui.add(
                     egui::Label::new(
                         egui::RichText::new(tr(
-                            "Skies you make, and ones people send you as .pirxcy files, show here. Opening a .pirxcy adds its sky.",
+                            "Skies you make, and ones people send you as .liquinox files, show here. Opening a .liquinox adds its sky.",
                         ))
                         .color(theme::MUTED),
                     )
@@ -4589,7 +4589,7 @@ impl App {
             let shareable = matches!(self.sky_on, Some(e) if e != SkyEffect::Gif && e != SkyEffect::Custom) || !self.look.is_empty();
             if ui
                 .add_enabled(!busy && shareable, secondary_button("Share this setup…"))
-                .on_hover_text(tr("Save the sky, its settings and the look to a .pirxcy file. Whoever opens it gets the same setup"))
+                .on_hover_text(tr("Save the sky, its settings and the look to a .liquinox file. Whoever opens it gets the same setup"))
                 .clicked()
             {
                 actions.push(Action::ShareSetup);
@@ -4782,7 +4782,7 @@ impl App {
             };
             ui.add(egui::Label::new(egui::RichText::new(note).color(theme::MUTED).small()).wrap());
             if removing && !self.settings.watch {
-                ui.colored_label(theme::WARN, tr("Live is off, so the cache is not being followed: skyboxes are only deleted when rbxcache starts."));
+                ui.colored_label(theme::WARN, tr("Live is off, so the cache is not being followed: skyboxes are only deleted when Liquinox starts."));
             }
             if !self.sky_status.is_empty() {
                 ui.add_space(6.0);
@@ -5352,7 +5352,7 @@ impl App {
         });
         ui.horizontal(|ui| {
             ui.add_space(15.0);
-            ui.label(egui::RichText::new(format!("rbxcache {}  ·  Ctrl+K", update::CURRENT)).font(theme::medium(13.0)).color(theme::RAIL_DIM))
+            ui.label(egui::RichText::new(format!("Liquinox {}  ·  Ctrl+K", update::CURRENT)).font(theme::medium(13.0)).color(theme::RAIL_DIM))
                 .on_hover_text(tr("Press Ctrl+K to go to any page, sky or action"));
         });
         ui.add_space(gap * 2.0);
@@ -5904,7 +5904,7 @@ impl App {
         };
         card(ui, self.entrance(ui.ctx()), |ui| {
             advice(ui, "This can be a main account. An alternate account is recommended.");
-            bold_red(ui, "NEVER paste anyone else's cookie, and never paste this value anywhere other than rbxcache.");
+            bold_red(ui, "NEVER paste anyone else's cookie, and never paste this value anywhere other than Liquinox.");
             ui.add_space(4.0);
             let text = "A throwaway account works exactly as well as your main one: it only has to exist and be able to sign in. \
                         Whoever holds this cookie can act as that account, including spending its Robux, so an alt with nothing of \
@@ -5923,13 +5923,13 @@ impl App {
             for (title, text) in [
                 (
                     "Why it is needed",
-                    "Roblox only hands most sounds to signed-in players. Without an account rbxcache cannot download a sound to compare it \
+                    "Roblox only hands most sounds to signed-in players. Without an account Liquinox cannot download a sound to compare it \
                      with your cache, so it cannot tell which cached sound belongs to which ID, and the sound rules in a config do nothing.",
                 ),
                 (
                     "What is pasted",
-                    "rbxcache has no Roblox login page of its own. You copy your account's .ROBLOSECURITY cookie out of your own, already \
-                     signed-in browser and paste it here; rbxcache never reads it from your browser or from Roblox's own files by itself.",
+                    "Liquinox has no Roblox login page of its own. You copy your account's .ROBLOSECURITY cookie out of your own, already \
+                     signed-in browser and paste it here; Liquinox never reads it from your browser or from Roblox's own files by itself.",
                 ),
                 ("Where it is kept", kept),
                 (
@@ -6032,7 +6032,7 @@ impl App {
             card(ui, self.entrance(ui.ctx()), |ui| {
                 ui.label(theme::caps("Locked until an account is added", 20.0, 700, 0.04).color(theme::WARN));
                 let why = "Fetching an ID asks Roblox for the asset as a signed-in player. Sounds and many other assets are only given to them, so \
-                           without an account there is nothing to fetch. Browsing, previews and the rest of rbxcache work as before.";
+                           without an account there is nothing to fetch. Browsing, previews and the rest of Liquinox work as before.";
                 ui.add(egui::Label::new(egui::RichText::new(why).color(theme::TEXT)).wrap());
                 ui.add(
                     egui::Label::new(
@@ -6168,7 +6168,7 @@ impl App {
         let candidates: Vec<&Sound> = lookup::candidates(&self.lookup_sounds, about).into_iter().filter(|s| self.index.contains_key(&s.id)).collect();
         let length = about.map_or(String::new(), |seconds| format!(" about {seconds} s long"));
         if candidates.is_empty() {
-            let none = format!("No cached sound{length} is free to be it. Play the game with rbxcache running so Roblox downloads the sound, then fetch this ID again.");
+            let none = format!("No cached sound{length} is free to be it. Play the game with Liquinox running so Roblox downloads the sound, then fetch this ID again.");
             ui.add(egui::Label::new(egui::RichText::new(none).color(theme::MUTED)).wrap());
             return;
         }
@@ -6203,11 +6203,11 @@ impl App {
         self.page_header(ui, "Guide", "Using a config, from getting one to seeing it in game.");
         let steps = [
             ("Get a config", "A config is a file of replacement rules: swap this asset for that file, remove that one. Packs lists ready-made ones. Any config made for Fleasion works too; it is the same format."),
-            ("Add it", "Press Apply on a pack, or Add configs on the Configs tab for a file of your own. rbxcache looks up the asset IDs the config names and shows what it would change. Nothing is written until you press Apply in that window."),
-            ("Play", "Leave rbxcache open, or close it and let it sit in the tray. Roblox only saves an asset when a game first needs it, so most of a pack has nothing to replace until you have joined the game. Each asset is replaced as it arrives."),
+            ("Add it", "Press Apply on a pack, or Add configs on the Configs tab for a file of your own. Liquinox looks up the asset IDs the config names and shows what it would change. Nothing is written until you press Apply in that window."),
+            ("Play", "Leave Liquinox open, or close it and let it sit in the tray. Roblox only saves an asset when a game first needs it, so most of a pack has nothing to replace until you have joined the game. Each asset is replaced as it arrives."),
             ("Rejoin", "Roblox keeps what it has already loaded in memory, so a replacement shows the next time the asset is loaded. The first time with a pack: join the game, leave, and join again. After that the replacements are already in place when you start."),
             ("Tune it", "Every config has a switch, and under Rules so does each thing it changes. When two configs change the same thing, a Conflicts box appears at the top of Configs and you choose which one has it."),
-            ("Undo it", "Switch a config or a rule off and what it replaced is put back from the copy rbxcache kept. Remove does that for the whole config. File > Clear skyboxes deletes only the Rivals map skies so Roblox fetches them again, and Skies > Remove Rivals skyboxes keeps deleting them until you press Revert; File > Clear cache empties everything."),
+            ("Undo it", "Switch a config or a rule off and what it replaced is put back from the copy Liquinox kept. Remove does that for the whole config. File > Clear skyboxes deletes only the Rivals map skies so Roblox fetches them again, and Skies > Remove Rivals skyboxes keeps deleting them until you press Revert; File > Clear cache empties everything."),
         ];
         for (n, (title, text)) in steps.iter().enumerate() {
             card(ui, self.entrance(ui.ctx()), |ui| {
@@ -6227,10 +6227,10 @@ impl App {
         card(ui, self.entrance(ui.ctx()), |ui| {
             ui.label(theme::caps("When something does not change", 20.0, 700, 0.04).color(theme::TEXT));
             for (what, why) in [
-                ("Sounds", "Roblox only gives most sounds to signed-in players, so the rules that name them are locked until you sign in on the Account tab (an alternate account is fine). Once signed in, rbxcache asks again as that account, and then as each of the sound's creator's games, so the game does not have to have been joined first. What is still refused is listed on the IDs tab as the cached sounds of the right length, to play and pick from."),
+                ("Sounds", "Roblox only gives most sounds to signed-in players, so the rules that name them are locked until you sign in on the Account tab (an alternate account is fine). Once signed in, Liquinox asks again as that account, and then as each of the sound's creator's games, so the game does not have to have been joined first. What is still refused is listed on the IDs tab as the cached sounds of the right length, to play and pick from."),
                 ("It still looks the same", "The asset was loaded before it was replaced. Rejoin or restart Roblox."),
-                ("It changed, then changed back", "Roblox downloaded the asset again. With rbxcache open and Live > Watch cache live on, it is replaced again as it arrives."),
-                ("Nothing matched", "Roblox has not downloaded those assets on this computer yet. Play the game once with rbxcache running."),
+                ("It changed, then changed back", "Roblox downloaded the asset again. With Liquinox open and Live > Watch cache live on, it is replaced again as it arrives."),
+                ("Nothing matched", "Roblox has not downloaded those assets on this computer yet. Play the game once with Liquinox running."),
             ] {
                 ui.add_space(4.0);
                 ui.label(egui::RichText::new(what).color(theme::HIGHLIGHT));
@@ -6344,7 +6344,7 @@ impl App {
         });
         ui.add_space(10.0);
         let note = "Images and fonts are matched by looking each asset ID up with Roblox, as a guest. Roblox refuses that for most sounds and \
-                    for some images. Signed in on the Account page, rbxcache asks again as that account; for what is still refused, pick the sound \
+                    for some images. Signed in on the Account page, Liquinox asks again as that account; for what is still refused, pick the sound \
                     by ear on the IDs page or tag the entries yourself. The Guide has more.";
         ui.add(egui::Label::new(egui::RichText::new(note).color(theme::DIM).small()).wrap());
     }
@@ -6356,7 +6356,7 @@ impl App {
             ui.add_space((1.0 - t) * 12.0);
             ui.label(egui::RichText::new(tr("pirxcy")).font(egui::FontId::new(46.0, theme::wordmark_font())).color(theme::TEXT));
             ui.label(
-                egui::RichText::new(format!("rbxcache {}  -  the Roblox asset cache, edited where it sits", update::CURRENT)).color(theme::MUTED),
+                egui::RichText::new(format!("Liquinox {}  -  the Roblox asset cache, edited where it sits", update::CURRENT)).color(theme::MUTED),
             );
         });
         ui.add_space(12.0);
@@ -6398,15 +6398,15 @@ impl App {
                 }
             });
             ui.add_space(10.0);
-            let text = "rbxcache changes what Roblox has already saved to disk, and nothing else. It is not a proxy and it installs no \
-                        certificate. Adding an account is optional, and it is a cookie you paste yourself; rbxcache never reads it from your \
+            let text = "Liquinox changes what Roblox has already saved to disk, and nothing else. It is not a proxy and it installs no \
+                        certificate. Adding an account is optional, and it is a cookie you paste yourself; Liquinox never reads it from your \
                         browser or Roblox's own files on its own, and never asks for a password. While it sits in the tray it looks at the \
                         cache index once a second and puts your configs on what is new. A texture is written at the size of the one it replaces.";
             ui.add(egui::Label::new(egui::RichText::new(text).color(theme::TEXT)).wrap());
             ui.add_space(4.0);
             for (n, step) in [
                 "Roblox downloads an asset and saves it in its cache.",
-                "rbxcache recognises the entry and swaps its content for yours.",
+                "Liquinox recognises the entry and swaps its content for yours.",
                 "The next time Roblox loads that asset, it reads the replacement.",
             ]
             .iter()
@@ -6560,7 +6560,7 @@ impl App {
         } else if self.apply_job.is_some() {
             Some((
                 "Applying configs".into(),
-                "Rewriting the cached entries your enabled configs name, and putting back anything no longer wanted from the copies rbxcache kept."
+                "Rewriting the cached entries your enabled configs name, and putting back anything no longer wanted from the copies Liquinox kept."
                     .into(),
                 None,
             ))
@@ -6569,7 +6569,7 @@ impl App {
             let caption = if total > 0 { format!("Checking configs  {done} / {total}") } else { "Checking configs".into() };
             Some((
                 caption,
-                "Looking up every asset ID the configs name so rbxcache knows which cached entries they hit, before anything is written.".into(),
+                "Looking up every asset ID the configs name so Liquinox knows which cached entries they hit, before anything is written.".into(),
                 fraction(self.config_progress),
             ))
         } else if self.account_job.is_some() {
@@ -6895,7 +6895,7 @@ impl App {
             ));
             ui.add(
                 egui::Label::new(
-                    egui::RichText::new(tr("This stays on, also after rbxcache is restarted, until you press Revert on the Skies page. \
+                    egui::RichText::new(tr("This stays on, also after Liquinox is restarted, until you press Revert on the Skies page. \
                          Revert stops the deleting and puts the deleted skyboxes back."))
                     .color(theme::MUTED),
                 )
@@ -6918,7 +6918,7 @@ impl App {
             }
             if !self.settings.watch {
                 ui.add_space(4.0);
-                ui.colored_label(theme::WARN, tr("Live is off, so skyboxes will only be deleted when rbxcache starts."));
+                ui.colored_label(theme::WARN, tr("Live is off, so skyboxes will only be deleted when Liquinox starts."));
             }
             if self.roblox_running {
                 ui.add_space(4.0);
@@ -6941,7 +6941,7 @@ impl App {
     }
 
     /// Make a sky: a prompt to copy into an AI chat, which asks for everything a sky needs and
-    /// writes its files. Opening the `.pirxcy` that comes of it adds the sky.
+    /// writes its files. Opening the `.liquinox` that comes of it adds the sky.
     fn sky_maker_dialog(&mut self, ctx: &egui::Context) {
         let now = ctx.input(|i| i.time);
         let copied = self.sky_maker.copied.is_some_and(|at| now - at < 2.0);
@@ -6955,7 +6955,7 @@ impl App {
                 egui::Label::new(
                     egui::RichText::new(tr(
                         "Copy this into an AI chat. It asks you for the sky's name, your name and what you want, then writes the files. \
-                         Open the .pirxcy you make from them to add the sky.",
+                         Open the .liquinox you make from them to add the sky.",
                     ))
                     .color(theme::MUTED),
                 )
@@ -6985,7 +6985,7 @@ impl App {
         }
     }
 
-    /// Asks whether to add the sky in an opened `.pirxcy`, showing its picture, its name and who
+    /// Asks whether to add the sky in an opened `.liquinox`, showing its picture, its name and who
     /// made it. Files opened while one is being asked about wait their turn.
     /// What the Ctrl+K bar can go to: (what it is called, what kind of thing it is, what it does).
     fn palette_items(&self) -> Vec<(String, &'static str, Action)> {
@@ -7029,7 +7029,7 @@ impl App {
         action(tr("Check for updates"), Action::CheckUpdate);
         action(tr("Reload the cache"), Action::Reload);
         action(tr("Open the cache folder"), Action::OpenFolder);
-        action(tr("Open rbxcache's data folder"), Action::OpenDataFolder);
+        action(tr("Open Liquinox's data folder"), Action::OpenDataFolder);
         action(tr("Open the log"), Action::OpenLog);
         items
     }
@@ -7355,7 +7355,7 @@ impl App {
         }
     }
 
-    /// Offers to apply a shared setup opened from a `.pirxcy`: the sky it names, its settings and
+    /// Offers to apply a shared setup opened from a `.liquinox`: the sky it names, its settings and
     /// the look. Applying sets them and applies the sky, as if the user had set it up.
     fn setup_offer_dialog(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) {
         let Some(setup) = self.setup_offer.clone() else { return };
@@ -7534,7 +7534,7 @@ impl App {
     }
 
     /// Shown on a first launch and after every update, before the news, until its button is
-    /// pressed: rbxcache is free, so anyone who was charged for it was scammed. A black screen
+    /// pressed: Liquinox is free, so anyone who was charged for it was scammed. A black screen
     /// with the author's words in bold red; Escape and clicks outside do not close it.
     fn notice_dialog(&mut self, ctx: &egui::Context) {
         // It waits for the loading screen to clear, as the news does.
@@ -7607,7 +7607,7 @@ impl App {
                 ui.label(theme::caps("What is new", 24.0, 700, 0.04).color(theme::TEXT));
                 ui.label(egui::RichText::new("\u{1F389}").size(22.0));
             });
-            ui.label(egui::RichText::new(format!("rbxcache {}", update::CURRENT)).color(theme::MUTED));
+            ui.label(egui::RichText::new(format!("Liquinox {}", update::CURRENT)).color(theme::MUTED));
             egui::ScrollArea::vertical().id_salt("news").max_height(380.0).show(ui, |ui| versions_list(ui, &news));
             ui.add_space(12.0);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -8087,7 +8087,7 @@ struct SkyPreview {
     cost_ms: Option<f32>,
 }
 
-/// An opened `.pirxcy`, read and checked, waiting for the user to say whether to add its sky.
+/// An opened `.liquinox`, read and checked, waiting for the user to say whether to add its sky.
 struct SkyOffer {
     file: PathBuf,
     sky: skies::custom::Sky,
@@ -8223,8 +8223,8 @@ fn sky_tiles(ui: &mut egui::Ui, tiles: Vec<SkyTile>, busy: bool, pictures: &Hash
                 let hint = match (on_air, tile.remove.is_some()) {
                     (true, false) => "On every Roblox client now. Click to change its settings and apply it again.",
                     (false, false) => "Click to set this sky up and apply it to every Roblox client",
-                    (true, true) => "On every Roblox client now. Click to apply it again; right-click to remove it from rbxcache.",
-                    (false, true) => "Click to apply this sky to every Roblox client; right-click to remove it from rbxcache.",
+                    (true, true) => "On every Roblox client now. Click to apply it again; right-click to remove it from Liquinox.",
+                    (false, true) => "Click to apply this sky to every Roblox client; right-click to remove it from Liquinox.",
                 };
                 let response = response.on_hover_text(tr(hint));
                 if enabled && (tile.remove.is_some() || tile.favourite.is_some() || tile.reveal.is_some()) {
@@ -8243,7 +8243,7 @@ fn sky_tiles(ui: &mut egui::Ui, tiles: Vec<SkyTile>, busy: bool, pictures: &Hash
                             }
                         }
                         if let Some(remove) = &tile.remove {
-                            if ui.add(danger_button("Remove from rbxcache")).clicked() {
+                            if ui.add(danger_button("Remove from Liquinox")).clicked() {
                                 actions.push(remove.clone());
                                 ui.close_menu();
                             }
@@ -8658,7 +8658,7 @@ fn finished<T>(rx: &Receiver<Result<T, String>>) -> Option<Result<T, String>> {
 
 /// Where "Open" puts the copies it hands to other programs.
 fn open_dir() -> PathBuf {
-    std::env::temp_dir().join("rbxcache-preview")
+    std::env::temp_dir().join("liquinox-preview")
 }
 
 /// Starts a thread that checks every few seconds whether Roblox is running.

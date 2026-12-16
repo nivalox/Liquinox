@@ -145,7 +145,7 @@ pub fn fetch(id: u64, ktx2: bool) -> Result<Fetched> {
 /// One request for an asset, with the added account's cookie when one is set
 /// and, when given, the place the request is made on behalf of.
 fn get(id: u64, url: &str, place: Option<u64>) -> Result<Fetched> {
-    let mut request = ureq::get(url).set("User-Agent", "rbxcache").timeout(Duration::from_secs(40));
+    let mut request = ureq::get(url).set("User-Agent", "liquinox").timeout(Duration::from_secs(40));
     if let Some(cookie) = AUTH.lock().ok().and_then(|auth| auth.clone()) {
         request = request.set("Cookie", &format!(".ROBLOSECURITY={cookie}"));
     }
@@ -187,7 +187,7 @@ pub enum Outcome {
     NotCached,
     Denied(u16),
     Gone,
-    /// A 3D model or mesh, which rbxcache does not download.
+    /// A 3D model or mesh, which Liquinox does not download.
     Withheld,
     Failed(String),
 }

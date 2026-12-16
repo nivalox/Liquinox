@@ -3979,7 +3979,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "rbxcache"
+name = "liquinox"
 version = "2.0.0"
 dependencies = [
  "ab_glyph",

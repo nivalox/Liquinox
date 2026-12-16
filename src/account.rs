@@ -2,8 +2,8 @@
 //! Account tab and the CLI's `login` command add them; [`crate::resolve`] sends the active one's cookie with lookups.
 //!
 //! Signing in is how sounds, and other assets Roblox will not hand to a guest, can be fetched and matched. There is no
-//! Roblox login flow built into rbxcache: the user copies their own `.ROBLOSECURITY` cookie from their own
-//! already-signed-in browser and pastes it in. rbxcache never reads `RobloxCookies.dat` or any browser's cookie storage
+//! Roblox login flow built into Liquinox: the user copies their own `.ROBLOSECURITY` cookie from their own
+//! already-signed-in browser and pastes it in. Liquinox never reads `RobloxCookies.dat` or any browser's cookie storage
 //! by itself.
 //!
 //! **The cookie is the whole account to anyone who holds it. It can be a main account; an alternate account is
@@ -26,8 +26,8 @@
 //! end the session on Roblox's side; the account page says so and links to where that can be done.
 //!
 //! Know before changing it: a stored cookie is `dpapi:` and base64, the form Fleasion keeps its cookies in, so a cookie
-//! string copies between the two apps either way. [`decrypt`] also reads the `dpapi:` and hex form rbxcache used before
-//! 2.0.0 and older Fleasion entries' bare base64, and [`Accounts::load`] rewrites hex entries as base64 once; rbxcache
+//! string copies between the two apps either way. [`decrypt`] also reads the `dpapi:` and hex form Liquinox used before
+//! 2.0.0 and older Fleasion entries' bare base64, and [`Accounts::load`] rewrites hex entries as base64 once; Liquinox
 //! 1.2.0 reads only hex, so going back to it means adding the accounts again. Off Windows the cookie is kept as `plain:`
 //! and hex, [`Accounts::save`] creates the file with mode 0600 from the start, and [`Accounts::load`] tightens an older
 //! file to 0600. A file that cannot be read loads as no accounts. The cookie is sent only to `users.roblox.com`,
@@ -231,7 +231,7 @@ pub fn extract(pasted: &str) -> Option<String> {
 pub fn whoami(cookie: &str) -> Result<Identity> {
     let response = ureq::get("https://users.roblox.com/v1/users/authenticated")
         .set("Cookie", &format!(".ROBLOSECURITY={cookie}"))
-        .set("User-Agent", "rbxcache")
+        .set("User-Agent", "liquinox")
         .timeout(Duration::from_secs(15))
         .call();
     let body: serde_json::Value = match response {
@@ -286,7 +286,7 @@ fn sign_in_ticket(cookie: &str) -> Result<String> {
             .set("Cookie", &format!(".ROBLOSECURITY={cookie}"))
             .set("Referer", "https://www.roblox.com/")
             .set("Content-Type", "application/json")
-            .set("User-Agent", "rbxcache")
+            .set("User-Agent", "liquinox")
             .timeout(Duration::from_secs(15));
         if let Some(token) = csrf {
             request = request.set("X-CSRF-TOKEN", token);
@@ -316,7 +316,7 @@ pub fn avatar(user_id: u64) -> Option<Vec<u8>> {
     use std::io::Read;
     let listing = format!("https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds={user_id}&size=150x150&format=Png&isCircular=false");
     let found: serde_json::Value =
-        serde_json::from_reader(ureq::get(&listing).set("User-Agent", "rbxcache").timeout(Duration::from_secs(10)).call().ok()?.into_reader())
+        serde_json::from_reader(ureq::get(&listing).set("User-Agent", "liquinox").timeout(Duration::from_secs(10)).call().ok()?.into_reader())
             .ok()?;
     let url = found["data"][0]["imageUrl"].as_str()?;
     let mut bytes = Vec::new();
@@ -352,8 +352,8 @@ pub fn decrypt(stored: &str) -> Option<String> {
     None
 }
 
-/// The encrypted bytes in a stored cookie: `dpapi:` then hex, as rbxcache kept them before 2.0.0;
-/// `dpapi:` then base64, as rbxcache and Fleasion keep them now; or bare base64, as older Fleasion
+/// The encrypted bytes in a stored cookie: `dpapi:` then hex, as Liquinox kept them before 2.0.0;
+/// `dpapi:` then base64, as Liquinox and Fleasion keep them now; or bare base64, as older Fleasion
 /// entries are. A base64 body of an encrypted cookie is never all hex digits.
 #[cfg(windows)]
 fn dpapi_blob(stored: &str) -> Option<Vec<u8>> {

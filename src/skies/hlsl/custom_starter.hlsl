@@ -1,4 +1,4 @@
-// effect.hlsl: the body of the sky's Effect function. rbxcache wraps it like this:
+// effect.hlsl: the body of the sky's Effect function. Liquinox wraps it like this:
 //
 //     float3 Effect(float3 rgb, SkyIn i, float3 n)
 //     {
@@ -15,7 +15,7 @@
 // Return the colour to show, from 0 to 1. Functions this calls go in another .hlsl, added as a
 // helper; helpers come before this file. It is all maths: a sky cannot load pictures or files.
 //
-// SKY_TOP, SKY_HORIZON and BANDS are this sky's settings, offered in its info.json: rbxcache
+// SKY_TOP, SKY_HORIZON and BANDS are this sky's settings, offered in its info.json: Liquinox
 // defines each before this file, as the player set it before applying the sky.
 
 #if ENV

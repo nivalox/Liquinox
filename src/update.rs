@@ -2,9 +2,9 @@
 //!
 //! Only a check: nothing is downloaded or installed. The window runs `latest` on a thread of its own (quietly at
 //! start, and out loud when the user asks) and, if there is a newer release, names it and shows its changes on the
-//! Info page; `rbxcache update` prints the same. The user goes to the release page to get it.
+//! Info page; `liquinox update` prints the same. The user goes to the release page to get it.
 //!
-//! `latest` asks GitHub's API for the latest published release of PirxcyFinal/rbxcache, with a 10 second timeout,
+//! `latest` asks GitHub's API for the latest published release of nivalox/Liquinox, with a 10 second timeout,
 //! and `parse` takes its tag (without the leading `v`) and page address into a `Release`. If that release is
 //! newer than `CURRENT`, the version this binary was built as, `changelog::fetch` reads `changelog.json` from the
 //! repository and `changelog::between` keeps the versions after this one up to the release, newest first, in
@@ -26,7 +26,7 @@ use crate::changelog::{self, Version};
 use anyhow::{anyhow, Context, Result};
 use std::time::Duration;
 
-const LATEST: &str = "https://api.github.com/repos/PirxcyFinal/rbxcache/releases/latest";
+const LATEST: &str = "https://api.github.com/repos/nivalox/Liquinox/releases/latest";
 
 /// The version this binary was built as.
 pub const CURRENT: &str = env!("CARGO_PKG_VERSION");
@@ -51,7 +51,7 @@ impl Release {
 /// Asks GitHub for the latest published release.
 pub fn latest() -> Result<Release> {
     let response =
-        ureq::get(LATEST).set("User-Agent", "rbxcache").set("Accept", "application/vnd.github+json").timeout(Duration::from_secs(10)).call();
+        ureq::get(LATEST).set("User-Agent", "liquinox").set("Accept", "application/vnd.github+json").timeout(Duration::from_secs(10)).call();
     let response = match response {
         Ok(response) => response,
         // GitHub answers 404 for a repository that is private or has no releases.

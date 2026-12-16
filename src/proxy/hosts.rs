@@ -1,6 +1,6 @@
 //! The hosts file entries that send Roblox's asset hosts to this PC, and only those entries.
 //!
-//! Each line is marked `rbxcache-proxy`, so stopping (or the next start, after a crash) takes
+//! Each line is marked `liquinox-proxy`, so stopping (or the next start, after a crash) takes
 //! out what this app wrote and leaves every other line. A host that already has a line from
 //! somewhere else is refused: two lines for one name, and the game would not reliably hit the
 //! proxy.
@@ -81,14 +81,14 @@ fn file() -> &'static str {
 #[cfg(windows)]
 pub fn install(hosts: &[String], ipv6: bool) -> Result<(), String> {
     let path = file();
-    let text = std::fs::read(path).map_err(|e| format!("Could not read the hosts file ({e}). Start rbxcache as administrator."))?;
+    let text = std::fs::read(path).map_err(|e| format!("Could not read the hosts file ({e}). Start Liquinox as administrator."))?;
     let text = String::from_utf8_lossy(&text);
     if let Some(name) = foreign(&text, hosts) {
         return Err(format!("{name} is already in the hosts file. Take that line out first, then start the proxy."));
     }
     let next = with_ours(&text, hosts, ipv6);
     std::fs::write(path, next.replace('\n', "\r\n").replace("\r\r\n", "\r\n"))
-        .map_err(|e| format!("Could not write the hosts file ({e}). Start rbxcache as administrator."))?;
+        .map_err(|e| format!("Could not write the hosts file ({e}). Start Liquinox as administrator."))?;
     let _ = std::process::Command::new("ipconfig").args(["/flushdns"]).output();
     Ok(())
 }
@@ -121,12 +121,12 @@ mod tests {
 
     #[test]
     fn our_lines_come_out_and_others_stay() {
-        let text = "127.0.0.1 example.test # rbxcache-proxy\n127.0.0.1 keep.test\n";
+        let text = "127.0.0.1 example.test # liquinox-proxy\n127.0.0.1 keep.test\n";
         assert_eq!(without_ours(text), "127.0.0.1 keep.test\n");
         assert_eq!(foreign(text, &["keep.test".into()]).as_deref(), Some("keep.test"));
         assert!(foreign(text, &["example.test".into()]).is_none());
         let next = with_ours("127.0.0.1 keep.test\n", &["assetdelivery.roblox.com".into()], false);
-        assert!(next.contains("127.0.0.1 assetdelivery.roblox.com # rbxcache-proxy\n"));
+        assert!(next.contains("127.0.0.1 assetdelivery.roblox.com # liquinox-proxy\n"));
         assert!(next.contains("keep.test"));
         assert_eq!(without_ours(&next), "127.0.0.1 keep.test\n");
     }

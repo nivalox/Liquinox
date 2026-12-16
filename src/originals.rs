@@ -12,7 +12,7 @@
 //! size alone without reading the entry.
 //!
 //! On disk this is `originals\manifest.json` (entry hex ID -> [`Record`]: the original's fingerprint, its kind, and the
-//! written fingerprint) and one `<id>.body` file per entry, under the app's data folder (`%LOCALAPPDATA%\rbxcache` on
+//! written fingerprint) and one `<id>.body` file per entry, under the app's data folder (`%LOCALAPPDATA%\liquinox` on
 //! Windows). Bodies and the manifest go through [`write_atomically`], a write to a `.tmp` file and a rename, which other
 //! modules use for their own files too.
 //!

@@ -1,5 +1,5 @@
 ---
-name: rbxcache
+name: Liquinox
 description: Roblox Cache Explorer, run like a match broadcast in pirxcy's purple.
 colors:
   rail-purple: "#2A1250"
@@ -206,13 +206,13 @@ components:
     padding: "12px 18px"
 ---
 
-# Design System: rbxcache
+# Design System: Liquinox
 
 ## Overview
 
 **Creative North Star: "The Broadcast Scorebug"**
 
-rbxcache is drawn like a match broadcast's graphics package. What is live on the player's client sits in a scorebug across the top of every page; packs are lower-third rows with a numbered PICK cell; a pick that goes on air gets a lime band. The colour is flat broadcast colour: pirxcy's deep purple for the rail and tags, a near-black violet ground, solid panels one step up, and white condensed capitals for everything that names, labels, counts or acts.
+Liquinox is drawn like a match broadcast's graphics package. What is live on the player's client sits in a scorebug across the top of every page; packs are lower-third rows with a numbered PICK cell; a pick that goes on air gets a lime band. The colour is flat broadcast colour: pirxcy's deep purple for the rail and tags, a near-black violet ground, solid panels one step up, and white condensed capitals for everything that names, labels, counts or acts.
 
 Density is that of a working tool, not a landing page. Pages sit in a column up to 1040px wide, 40px from the rail; hierarchy comes from type scale and weight, not from boxes, colour or shadow. Every control state is its own mark: flat at rest, lighter with a white outline under the pointer, inverted while pressed, ringed when focused, faded when disabled.
 

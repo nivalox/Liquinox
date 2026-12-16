@@ -1,7 +1,7 @@
-//! What rbxcache will not do with 3D content, and the key every write and download carries. Every write into the cache
+//! What Liquinox will not do with 3D content, and the key every write and download carries. Every write into the cache
 //! and every asset download in the app passes through here, so these rules decide what may reach the cache at all.
 //!
-//! rbxcache does not swap 3D models and does not download them. Nothing is written over a mesh, a model, a place, a
+//! Liquinox does not swap 3D models and does not download them. Nothing is written over a mesh, a model, a place, a
 //! package, an accessory, a body part or the collision data Roblox keeps for them, and none of those is written into an
 //! entry either, whether it comes from the cache, a file, a link or Roblox itself. The same goes for 3D files from other
 //! programs: FBX, glTF, OBJ, STL, PLY and Draco. Animations are stored the way models are and are let through when that

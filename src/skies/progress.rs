@@ -19,7 +19,7 @@
 //! waiting ones each on the worker that comes free first; a shader past its time counts as about to end. `AFTER` adds 1.5 s for
 //! the other versions' packs, which reuse the compiled shaders, and the installing.
 //!
-//! `compile-times.json` is in `%LOCALAPPDATA%\rbxcache\skies`, keyed by "sky/shader". It is written only when a time changed, to a
+//! `compile-times.json` is in `%LOCALAPPDATA%\liquinox\skies`, keyed by "sky/shader". It is written only when a time changed, to a
 //! `.part` beside it that is then renamed into place; a missing or unreadable file means the measured defaults are used. Only
 //! shaders actually compiled are timed: one taken from the shader cache, or one that failed, says nothing about the next build.
 //!

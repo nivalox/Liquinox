@@ -1,8 +1,8 @@
-//! The `rbxcache` subcommands, and the entry description shared with the window.
+//! The `liquinox` subcommands, and the entry description shared with the window.
 //!
 //! `Args` and `Cmd` are the whole command line as clap sees it. `--dir` (the folder holding `rbx-storage.db`) and
 //! `--idmap` are global, so they work before or after any command. The `///` comments on `Cmd`'s variants and
-//! fields are not only documentation: clap prints them as `rbxcache --help`, so editing one changes what users
+//! fields are not only documentation: clap prints them as `liquinox --help`, so editing one changes what users
 //! read. `gui` and `open` are declared here but handled in `main.rs`; `run` treats reaching them as a bug.
 //!
 //! `run` first signs requests with the active account's cookie (`account::activate`) and gives `resolve` the games
@@ -51,7 +51,7 @@ use std::path::{Path, PathBuf};
 
 #[derive(Parser)]
 #[command(
-    name = "rbxcache",
+    name = "liquinox",
     version,
     about = "Explore, export, replace and delete entries of the Roblox asset cache.\nRun without a command to open the window."
 )]
@@ -77,9 +77,9 @@ pub enum Cmd {
         #[arg(long, num_args = 1.., conflicts_with = "tab")]
         fetch: Vec<String>,
     },
-    /// Add the sky in a .pirxcy file and open the window on Skies (what opening one in Explorer does)
+    /// Add the sky in a .liquinox file and open the window on Skies (what opening one in Explorer does)
     Open {
-        /// The .pirxcy file
+        /// The .liquinox file
         file: PathBuf,
     },
     /// Check GitHub for a newer release
@@ -291,10 +291,10 @@ pub fn run(dir: &Path, idmap_path: &Path, cmd: Cmd) -> Result<()> {
         Cmd::Update => {
             let release = crate::update::latest()?;
             if release.is_newer() {
-                println!("rbxcache {} is available (this is {}): {}", release.version, crate::update::CURRENT, release.url);
+                println!("Liquinox {} is available (this is {}): {}", release.version, crate::update::CURRENT, release.url);
                 print_versions(&release.news);
             } else {
-                println!("rbxcache {} is the latest release", crate::update::CURRENT);
+                println!("Liquinox {} is the latest release", crate::update::CURRENT);
             }
             Ok(())
         }
@@ -446,15 +446,15 @@ pub fn run(dir: &Path, idmap_path: &Path, cmd: Cmd) -> Result<()> {
                 let by = if pack.author.is_empty() { String::new() } else { format!(" by {}", pack.author) };
                 println!("{:<16} {}{by}  [{}]\n{:<16} {}", pack.id, pack.name, pack.game, "", pack.description);
             }
-            println!("{}; apply one with: rbxcache packs --apply <id>", format::count(catalog.packs.len(), "pack", "packs"));
+            println!("{}; apply one with: Liquinox packs --apply <id>", format::count(catalog.packs.len(), "pack", "packs"));
             Ok(())
         }
         Cmd::Packs { apply: Some(id), dry_run } => {
             let catalog = crate::packs::fetch()?;
             let pack =
-                catalog.packs.iter().find(|p| p.id == id).with_context(|| format!("there is no pack '{id}'; run 'rbxcache packs' for the list"))?;
+                catalog.packs.iter().find(|p| p.id == id).with_context(|| format!("there is no pack '{id}'; run 'liquinox packs' for the list"))?;
             // A dry run leaves nothing behind: the config goes to the temp folder and the ID map stays as it is.
-            let installed = if dry_run { pack.install_into(&std::env::temp_dir().join("rbxcache-packs"))? } else { pack.install()? };
+            let installed = if dry_run { pack.install_into(&std::env::temp_dir().join("liquinox-packs"))? } else { pack.install()? };
             let path = installed.path;
             println!("{} saved to {}", pack.name, path.display());
             if installed.left_out > 0 {
@@ -487,7 +487,7 @@ pub fn run(dir: &Path, idmap_path: &Path, cmd: Cmd) -> Result<()> {
         Cmd::Fetch { ids, output } => {
             use crate::resolve::Outcome;
             if crate::account::Accounts::load().is_empty() {
-                bail!("fetching IDs needs a signed-in account: run `rbxcache login` first (an alternate account is fine)");
+                bail!("fetching IDs needs a signed-in account: run `liquinox login` first (an alternate account is fine)");
             }
             let Some(who) = crate::account::check_active()? else { bail!("no signed-in account is in use") };
             println!("Fetching as @{}", who.name);
@@ -530,7 +530,7 @@ pub fn run(dir: &Path, idmap_path: &Path, cmd: Cmd) -> Result<()> {
                 if matches!(item.outcome, Outcome::Denied(_)) && (item.details.is_none() || item.is_sound()) {
                     let candidates = crate::lookup::candidates(&sounds, details.seconds);
                     println!(
-                        "    {} could be it; listen in the window's IDs tab, or tie one with: rbxcache tag <entry> {}",
+                        "    {} could be it; listen in the window's IDs tab, or tie one with: Liquinox tag <entry> {}",
                         format::count(candidates.len(), "cached sound", "cached sounds"),
                         item.id
                     );
@@ -588,7 +588,7 @@ pub fn run(dir: &Path, idmap_path: &Path, cmd: Cmd) -> Result<()> {
         Cmd::Accounts => {
             let accounts = crate::account::Accounts::load();
             if accounts.is_empty() {
-                println!("no account has been added; run: rbxcache login");
+                println!("no account has been added; run: Liquinox login");
             }
             for account in &accounts.accounts {
                 let mark = if accounts.active().is_some_and(|a| a.user_id == account.user_id) { "*" } else { " " };
@@ -692,7 +692,7 @@ Look (on): {}",
                 println!("{}", skies::list_clients()?);
                 return Ok(());
             };
-            let effect = Effect::from_name(&name).with_context(|| format!("there is no sky called '{name}'; run `rbxcache sky` for the list"))?;
+            let effect = Effect::from_name(&name).with_context(|| format!("there is no sky called '{name}'; run `liquinox sky` for the list"))?;
             // A first build of a big sky takes minutes, so say what it is doing; only on a new step,
             // as the reporter is called several times a second.
             let last = std::sync::Mutex::new(String::new());

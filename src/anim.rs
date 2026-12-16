@@ -1,5 +1,5 @@
 //! Keyframe animations and the R6 / R15 rigs they are played on. When a cached model holds an
-//! animation, the detail panel plays it on a figure of boxes, and `rbxcache render` draws one frame of it.
+//! animation, the detail panel plays it on a figure of boxes, and `liquinox render` draws one frame of it.
 //!
 //! A `KeyframeSequence` stores, per keyframe, a tree of `Pose` instances named
 //! after the body part they move. Each pose is the `Transform` of the joint

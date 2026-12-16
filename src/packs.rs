@@ -41,9 +41,9 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 /// The folder of packs, through GitHub's API, which lists it.
-const FOLDER: &str = "https://api.github.com/repos/PirxcyFinal/rbxcache/contents/packs?ref=main";
+const FOLDER: &str = "https://api.github.com/repos/nivalox/Liquinox/contents/packs?ref=main";
 /// Names, descriptions and fingerprints; a pack's `config` is taken relative to this.
-const LATEST: &str = "https://raw.githubusercontent.com/PirxcyFinal/rbxcache/main/packs.json";
+const LATEST: &str = "https://raw.githubusercontent.com/nivalox/Liquinox/main/packs.json";
 /// The fingerprints this binary was built with, for when GitHub cannot be reached.
 const BUNDLED: &str = include_str!("../packs.json");
 /// Largest config or picture that is downloaded.
@@ -98,7 +98,7 @@ pub fn bundled_fingerprints() -> IdMap {
 fn get_bytes(url: &str) -> Result<Vec<u8>> {
     use std::io::Read;
     let response = ureq::get(url)
-        .set("User-Agent", "rbxcache")
+        .set("User-Agent", "liquinox")
         .set("Accept", "application/vnd.github+json")
         .timeout(Duration::from_secs(12))
         .call()
@@ -363,7 +363,7 @@ mod tests {
         for file in &files {
             let pack = pack_for(file, &known.packs);
             assert!(pack.id.bytes().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-') && !pack.id.is_empty(), "{file}");
-            assert!(pack.config_url().unwrap().starts_with("https://raw.githubusercontent.com/PirxcyFinal/rbxcache/main/packs/"));
+            assert!(pack.config_url().unwrap().starts_with("https://raw.githubusercontent.com/nivalox/Liquinox/main/packs/"));
             let rules = config::load(&root.join(&pack.config)).unwrap_or_else(|e| panic!("{file}: {e:#}"));
             assert!(!rules.is_empty(), "{file} has no rules");
             // A pack that only removes entries has no pictures of its own to show; every other must.

@@ -45,7 +45,7 @@ pub struct Details {
 }
 
 fn get_json(url: &str) -> Option<serde_json::Value> {
-    let response = ureq::get(url).set("User-Agent", "rbxcache").timeout(Duration::from_secs(15)).call().ok()?;
+    let response = ureq::get(url).set("User-Agent", "liquinox").timeout(Duration::from_secs(15)).call().ok()?;
     serde_json::from_reader(response.into_reader()).ok()
 }
 

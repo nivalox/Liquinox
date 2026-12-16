@@ -12,20 +12,20 @@
 //! missing `shaders` folder would otherwise make an old one look newest. `original_for` gets Roblox's own pack for a version: an
 //! install's backup or its pack, else the copy kept in `skies/originals/<version>.pack`, else a download from
 //! `https://setup.rbxcdn.com/<version>-shaders.zip` (two-minute timeout, at most 256 MB read), keeping what it found for next time.
-//! Every candidate must pass `pack::is_rebuilt` as Roblox's own, so a pack rbxcache wrote is never taken for an original.
+//! Every candidate must pass `pack::is_rebuilt` as Roblox's own, so a pack Liquinox wrote is never taken for an original.
 //!
 //! `install_packs` writes, for each install, the pack built for its version into `shaders\shaders_d3d11.pack`, making the folder
-//! if it is missing and backing Roblox's own pack up beside it as `shaders_d3d11.pack.rbxcache.bak` the first time; installs of a
+//! if it is missing and backing Roblox's own pack up beside it as `shaders_d3d11.pack.liquinox.bak` the first time; installs of a
 //! version with no pack are left as they are. Each launcher's mods folder gets, under `shaders`, the pack for that launcher's
 //! newest install, since launchers copy that folder over every version they install. It then writes `state.json` (the sky's saved
 //! name and the look) and deletes kept originals of versions no longer installed, about 24 MB each. `remove_pack` (Turn off) puts
-//! each backup back, or the version's own pack where only a rebuilt one is left, takes rbxcache's pack out of the mods folders and
+//! each backup back, or the version's own pack where only a rebuilt one is left, takes Liquinox's pack out of the mods folders and
 //! deletes `state.json`. `legacy_original` is the one `shaders_d3d11.pack.original` older builds kept, used only when no
-//! version's own pack can be had. `store_dir` is `skies` in the app's data folder (`%LOCALAPPDATA%\rbxcache\skies`).
+//! version's own pack can be had. `store_dir` is `skies` in the app's data folder (`%LOCALAPPDATA%\liquinox\skies`).
 //!
 //! The risk is breaking Roblox: a pack cut short by a quit or a full disk would stop it drawing. Every pack is written whole or
 //! not at all (`originals::write_atomically`, a `.tmp` beside it and then a rename). A version name goes into a file name or a URL
-//! only if it is `version-` and sixteen hex digits (`is_version`). Only a pack rbxcache rebuilt is taken out of a mods folder, so a
+//! only if it is `version-` and sixteen hex digits (`is_version`). Only a pack Liquinox rebuilt is taken out of a mods folder, so a
 //! shader mod of the user's own stays. A backup that is a rebuilt pack (one an older build took) is deleted as no use; one that
 //! cannot be read is kept, as it may only be locked for the moment. If a write fails partway through `install_packs`, the installs
 //! already done keep the new pack and `state.json` is not updated; nothing is rolled back. An install that cannot be restored is
@@ -45,7 +45,7 @@ use std::time::Duration;
 const PACK_NAME: &str = "shaders_d3d11.pack";
 /// The one original pack earlier builds kept, used only when no version's own can be had.
 const ORIGINAL_NAME: &str = "shaders_d3d11.pack.original";
-const BACKUP_SUFFIX: &str = ".rbxcache.bak";
+const BACKUP_SUFFIX: &str = ".liquinox.bak";
 const PLAYER: &str = "RobloxPlayerBeta.exe";
 
 #[derive(Clone, Debug)]
@@ -152,12 +152,12 @@ fn made(install: &Path) -> Option<std::time::SystemTime> {
     install.metadata().and_then(|m| m.created().or_else(|_| m.modified())).ok()
 }
 
-/// Whether `data` is a shader pack that is Roblox's own, not one rbxcache rebuilt.
+/// Whether `data` is a shader pack that is Roblox's own, not one Liquinox rebuilt.
 fn untouched_bytes(data: &[u8]) -> bool {
     matches!(super::pack::is_rebuilt(data), Ok(false))
 }
 
-/// Whether the pack at `path` is one rbxcache rebuilt. A pack that cannot be read as a shader
+/// Whether the pack at `path` is one Liquinox rebuilt. A pack that cannot be read as a shader
 /// pack at all is not counted as one.
 fn rebuilt_here(path: &Path) -> bool {
     std::fs::read(path).ok().is_some_and(|data| matches!(super::pack::is_rebuilt(&data), Ok(true)))
@@ -169,7 +169,7 @@ fn is_version(version: &str) -> bool {
 }
 
 /// Roblox's own shader pack for `version`: from an install of that version that still has it
-/// (its pack, or the copy taken before rbxcache first wrote over it), else the copy kept from
+/// (its pack, or the copy taken before Liquinox first wrote over it), else the copy kept from
 /// before, else downloaded from Roblox's servers. Whatever is found is kept for next time.
 pub fn original_for(version: &str, clients: &[Client]) -> Result<Vec<u8>> {
     let store = store_dir()?.join("originals");
@@ -205,7 +205,7 @@ fn download_original(version: &str) -> Result<Vec<u8>> {
     crate::log::write(&format!("downloading Roblox's shaders for {version} from {url}"));
     let started = std::time::Instant::now();
     let response =
-        ureq::get(&url).set("User-Agent", "rbxcache").timeout(Duration::from_secs(120)).call().with_context(|| format!("downloading {url}"))?;
+        ureq::get(&url).set("User-Agent", "liquinox").timeout(Duration::from_secs(120)).call().with_context(|| format!("downloading {url}"))?;
     let mut zip = Vec::new();
     response.into_reader().take(256 << 20).read_to_end(&mut zip).with_context(|| format!("reading {url}"))?;
     let data = unzip_file(&zip, PACK_NAME, crate::zip::LARGEST).with_context(|| format!("taking {PACK_NAME} out of {url}"))?;
@@ -282,7 +282,7 @@ pub fn install_packs(clients: &[Client], built: &[(String, Vec<u8>)], effect_nam
 }
 
 /// Puts Roblox's own shaders back: each install's backup where there is one, else that
-/// version's own pack; and takes rbxcache's pack out of the launchers' mods folders.
+/// version's own pack; and takes Liquinox's pack out of the launchers' mods folders.
 pub fn remove_pack() -> Result<String> {
     let clients = find_clients()?;
     let store = store_dir()?;
@@ -293,7 +293,7 @@ pub fn remove_pack() -> Result<String> {
         if let Some(mods) = &client.mods {
             let folder = mods.join("shaders");
             if seen_mods.insert(folder.clone()) {
-                // Only a pack rbxcache rebuilt is taken out; a shader mod of the user's own stays.
+                // Only a pack Liquinox rebuilt is taken out; a shader mod of the user's own stays.
                 let pack = folder.join(PACK_NAME);
                 if pack.is_file() && rebuilt_here(&pack) {
                     std::fs::remove_file(&pack)?;
@@ -364,7 +364,7 @@ mod tests {
     #[test]
     #[ignore]
     fn an_install_without_shaders_gets_a_sky_and_gets_it_back() {
-        let local = std::env::temp_dir().join("rbxcache-no-shaders-test");
+        let local = std::env::temp_dir().join("liquinox-no-shaders-test");
         let _ = std::fs::remove_dir_all(&local);
         let install = local.join("Bloxstrap/Versions/version-2c6fd5e09aaf4cfa");
         std::fs::create_dir_all(&install).unwrap();

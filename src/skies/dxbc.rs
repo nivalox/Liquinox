@@ -1,4 +1,4 @@
-//! Splicing a colour grade onto the end of a compiled pixel shader whose HLSL rbxcache does not have: Roblox's
+//! Splicing a colour grade onto the end of a compiled pixel shader whose HLSL Liquinox does not have: Roblox's
 //! screen-composition passes, through which every lit pixel of a frame goes. Also replacing stretches of such a shader with
 //! other compiled code, and the reading the look needs to find its way in one.
 //!

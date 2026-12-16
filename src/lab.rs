@@ -1,5 +1,5 @@
 //! Lab experiments that run from the Lab page: tests against the live cache while a game is open, to see how Roblox
-//! treats what rbxcache writes. The window runs each on a worker thread with a stop flag and shows the messages it
+//! treats what Liquinox writes. The window runs each on a worker thread with a stop flag and shows the messages it
 //! sends back.
 //!
 //! The swap test ([`run`], set up with [`Setup`]) asks whether Roblox looks at a cache entry again while a game is
@@ -448,7 +448,7 @@ mod tests {
 
     #[test]
     fn frames_load_in_name_order_and_only_pictures() {
-        let dir = std::env::temp_dir().join(format!("rbxcache-lab-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("liquinox-lab-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         for (name, body) in [("b.png", "second"), ("a.png", "first"), ("notes.txt", "ignored")] {

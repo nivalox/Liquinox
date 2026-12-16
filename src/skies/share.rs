@@ -1,11 +1,11 @@
-//! Sharing a setup: a built-in sky, its settings and the look, written to one `.pirxcy` file a
+//! Sharing a setup: a built-in sky, its settings and the look, written to one `.liquinox` file a
 //! friend can open. It rides the same file (a renamed zip with an `info.json`) and the same open
 //! flow as a custom sky (see [`custom`](super::custom)), told apart by its `info.json` saying
 //! `"type": "setup"` instead of `"sky"`. A setup names a built-in sky rather than carrying any
 //! HLSL, so it stays small and cannot run code someone wrote.
 //!
 //! [`read`] takes a setup out of a file's bytes and [`write`] makes the bytes; [`is_setup`] peeks
-//! whether a `.pirxcy` is a setup rather than a sky, so [`offer_sky`](crate::gui) can route it.
+//! whether a `.liquinox` is a setup rather than a sky, so [`offer_sky`](crate::gui) can route it.
 //! A setup from anyone is untrusted, but what it sets is made safe where it is used: [`tune`]
 //! sets only names a sky has, to finite values, and [`look::changed`] keeps only real settings
 //! within their range, so a bad file can at worst pick odd but harmless settings.
@@ -52,7 +52,7 @@ struct Setup {
     match_look: bool,
 }
 
-/// Whether `data` (a `.pirxcy`'s bytes) is a shared setup rather than a custom sky.
+/// Whether `data` (a `.liquinox`'s bytes) is a shared setup rather than a custom sky.
 pub fn is_setup(data: &[u8]) -> bool {
     unzip_file(data, "info.json", 1 << 20)
         .ok()
@@ -69,7 +69,7 @@ pub fn read(data: &[u8]) -> Result<Shared> {
     let bytes = unzip_file(data, "info.json", 1 << 20).context("taking info.json out of the file")?;
     let info: Info = serde_json::from_slice(&bytes).context("reading info.json")?;
     if info.kind != "setup" {
-        bail!("this .pirxcy is not a shared setup");
+        bail!("this .liquinox is not a shared setup");
     }
     let known = super::Effect::from_name(&info.setup.sky).is_some_and(|e| !matches!(e, super::Effect::Custom | super::Effect::Gif));
     if !known {
@@ -89,7 +89,7 @@ pub fn read(data: &[u8]) -> Result<Shared> {
     })
 }
 
-/// A `.pirxcy` holding `setup`.
+/// A `.liquinox` holding `setup`.
 pub fn write(setup: &Shared) -> Vec<u8> {
     let info = Info {
         kind: "setup".to_string(),

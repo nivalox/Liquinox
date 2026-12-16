@@ -1,4 +1,4 @@
-# rbxcache
+# Liquinox
 
 A viewer and editor for the asset cache the Roblox client keeps on disk
 (`rbx-storage.db` and the `rbx-storage` folder). It lists every cached
@@ -10,7 +10,7 @@ This is the safest way to do what [Fleasion](https://github.com/fleasion/Fleasio
 does. Fleasion swaps assets by routing Roblox's traffic through a local proxy:
 it adds its own certificate to the client's trusted list, relaunches the client
 through the proxy, and reads your Roblox session cookie, on its own, from
-Roblox's own files or your browser's, to fetch assets. rbxcache does none of
+Roblox's own files or your browser's, to fetch assets. Liquinox does none of
 that. It never modifies the client or sits in its traffic, never asks for your
 password, and never reads a cookie by itself. It only edits files Roblox has
 already saved to disk, and it reads the same config format, with the
@@ -18,13 +18,13 @@ exceptions listed under [How asset IDs are matched](#how-asset-ids-are-matched).
 
 Adding an account is optional and works the same way as Fleasion's manual
 cookie import: you copy your own account's cookie out of your own browser and
-paste it in, deliberately, rather than rbxcache finding it on its own. See
+paste it in, deliberately, rather than Liquinox finding it on its own. See
 [Signing in](#signing-in), and read its warnings before adding one.
 
 "Safest" is not "risk free". Changing how a game looks on your own machine may
 still be against Roblox's rules or a game's, and that is yours to judge.
 
-Switching a config off puts back what it replaced, from a copy rbxcache keeps
+Switching a config off puts back what it replaced, from a copy Liquinox keeps
 of each original. To undo everything at once, remove your configs and clear the
 cache: Roblox downloads the originals again. Entries you replaced by hand are
 protected, which means they are replaced again whenever Roblox rewrites them,
@@ -103,7 +103,7 @@ Motivation writes about two hundred short lines across a sunrise sky, a
 different one in each of six places round the horizon, and a new set every
 64 studs you move, so a match runs through many of them.
 
-![Every sky in rbxcache 2.0.0, labelled](docs/skies.jpg)
+![Every sky in Liquinox 2.0.0, labelled](docs/skies.jpg)
 
 A GIF of your own can be used as the sky too. Applying a sky closes Roblox
 if it is open; start it again and join a game with a visible sky. Turn off
@@ -146,12 +146,12 @@ the sun's glare taken out of reflections, calmer terrain and grass colours, and
 livelier water. Set up the look opens its settings, and Realistic fills in a
 starting point. It goes on with whatever sky is on, or with none, in the same
 shader pack, so applying it closes Roblox as a sky does. Turn the look off puts
-the game's own picture back and leaves the sky; `rbxcache sky off --no-look`
+the game's own picture back and leaves the sky; `liquinox sky off --no-look`
 takes both off.
 
 The look's settings were worked out in
-[SpawnTrap](https://github.com/Spawnorix/SpawnTrap), which took rbxcache's sky
-code further. rbxcache puts them in differently. Roblox's final screen passes
+[SpawnTrap](https://github.com/Spawnorix/SpawnTrap), which took Liquinox's sky
+code further. Liquinox puts them in differently. Roblox's final screen passes
 each come in several versions, and the extra ones draw Highlight outlines, a
 game's colour-grading table and Roblox's own screen watermark; a pass written
 again from scratch drops all three. So only the stretches of Roblox's own code
@@ -188,17 +188,17 @@ sky in Rivals", that puts the picture over every Rivals sky in the cache; switch
 it off on the Configs page to put Rivals' own back. It cannot be used while
 Remove Rivals skyboxes is on. The idea comes from SpawnTrap.
 
-#### Making your own sky (.pirxcy)
+#### Making your own sky (.liquinox)
 
 Make a sky, under Your skies on the Skies tab, shows a prompt to copy into an
-AI chat. It explains the `.pirxcy` file and a sky's files, and has the AI ask
+AI chat. It explains the `.liquinox` file and a sky's files, and has the AI ask
 you for the sky's name, your name, what the sky should look like and whether
 you have a picture, then write the files. A sky is the body of an HLSL
-function rbxcache wraps round it, `float3 Effect(float3 rgb, SkyIn i, float3
+function Liquinox wraps round it, `float3 Effect(float3 rgb, SkyIn i, float3
 n)`: it is handed the colour Roblox would draw and the direction the pixel
 looks in, and returns the colour to show.
 
-A `.pirxcy` is a zip archive with its name changed. At its top is an
+A `.liquinox` is a zip archive with its name changed. At its top is an
 `info.json`:
 
 ```json
@@ -226,25 +226,25 @@ skies' and reach its HLSL as `#define`s of their names:
 any other `.hlsl` listed is a helper, put before it in the order listed.
 `icon` is a PNG or JPEG for the sky's pick, shown at 16:9. To make one by
 hand, select `info.json` and the files it lists (not their folder), compress
-them to a ZIP file and rename it to `.pirxcy`.
+them to a ZIP file and rename it to `.liquinox`.
 
-A sky is added only by opening its `.pirxcy`. Each time rbxcache starts, it
-makes `.pirxcy` files open with itself, for your user only:
+A sky is added only by opening its `.liquinox`. Each time Liquinox starts, it
+makes `.liquinox` files open with itself, for your user only:
 
 | Platform | How |
 | --- | --- |
 | Windows | three keys under `HKEY_CURRENT_USER\Software\Classes` |
 | Linux | a MIME type and a hidden desktop entry under `~/.local/share` |
-| macOS | a small app, `~/Applications/rbxcache opener.app`, that passes each file on (macOS hands an opened file only to an app) |
+| macOS | a small app, `~/Applications/liquinox opener.app`, that passes each file on (macOS hands an opened file only to an app) |
 
-Double-clicking one then opens rbxcache, or brings the window that is already
+Double-clicking one then opens Liquinox, or brings the window that is already
 open forward, and asks whether to add the sky, showing its picture, its name
 and who made it. Added, it shows under Your skies. Right-click a sky there to
 remove it. The Linux and macOS ways have not been tried on a real machine yet.
 
 ### No 3D model swapping or downloading
 
-rbxcache does not swap 3D models and does not download them. It will not
+Liquinox does not swap 3D models and does not download them. It will not
 write over a mesh, a model, a place, a package, an accessory, a body part or
 the collision data Roblox keeps for them, and it will not write any of those
 into another entry, whether they come from the cache, a file, a link, a pack
@@ -263,18 +263,18 @@ the version, shown here as `<version>`:
 
 | Platform | File |
 | --- | --- |
-| Windows | `rbxcache-<version>-windows-x86_64.exe` |
-| macOS, Apple silicon (M1 and later) | `rbxcache-<version>-macos-arm64.dmg` |
-| macOS, Intel | `rbxcache-<version>-macos-x86_64.dmg` |
-| Linux | `rbxcache-<version>-linux-x86_64` |
+| Windows | `liquinox-<version>-windows-x86_64.exe` |
+| macOS, Apple silicon (M1 and later) | `liquinox-<version>-macos-arm64.dmg` |
+| macOS, Intel | `liquinox-<version>-macos-x86_64.dmg` |
+| Linux | `liquinox-<version>-linux-x86_64` |
 
-On macOS, open the disk image and drag rbxcache to Applications. The app is
+On macOS, open the disk image and drag Liquinox to Applications. The app is
 signed ad hoc, not with an Apple developer certificate, so macOS refuses to
 open it the first time. Either run
-`xattr -dr com.apple.quarantine /Applications/rbxcache.app`, or try to open it,
+`xattr -dr com.apple.quarantine /Applications/liquinox.app`, or try to open it,
 then go to System Settings > Privacy & Security and press Open Anyway (on
 macOS 14 and earlier, right-clicking the app and choosing Open also works).
-For the command line, the binary is `rbxcache.app/Contents/MacOS/rbxcache`.
+For the command line, the binary is `liquinox.app/Contents/MacOS/liquinox`.
 
 On Linux, make the file executable first with `chmod +x`.
 
@@ -284,13 +284,13 @@ Or build it:
 cargo build --release
 ```
 
-The binary is `target/release/rbxcache` (`rbxcache.exe` on Windows). Building
+The binary is `target/release/liquinox` (`liquinox.exe` on Windows). Building
 needs a Rust toolchain, plus the MSVC build tools on Windows or the ALSA and
 GTK 3 development packages on Linux (`libasound2-dev libgtk-3-dev`).
 
 ## Using it
 
-Run `rbxcache` with no arguments to open the window; it opens on Packs. The
+Run `liquinox` with no arguments to open the window; it opens on Packs. The
 rail on the left lists Packs, Skies and Configs first, then the cache tools
 (Browse cache, with a tab for each kind of asset, Live for what Roblox has just
 written, IDs and Lab), with Account, Guide and Info at its foot. The scorebug
@@ -301,7 +301,7 @@ row to see its details and preview on the right; right-click a row for the
 entry menu.
 
 Only one window runs at a time for each user of the computer. Starting
-rbxcache again brings up the one that is already running, from the tray if
+Liquinox again brings up the one that is already running, from the tray if
 that is where it is.
 
 | Keys | Action |
@@ -330,13 +330,13 @@ first again. In every list, entries Roblox has just written are marked with a
 dot that fades, and a replaced entry shows whether Roblox has read it since.
 
 Protected entries are monitored and restored indefinitely, including after
-`rbxcache` restarts. Durable replacement bodies and metadata are stored in
-`%LOCALAPPDATA%\rbxcache` on Windows, `~/Library/Application Support/rbxcache`
-on macOS, and `$XDG_DATA_HOME/rbxcache` (or `~/.local/share/rbxcache`) on Linux.
+`liquinox` restarts. Durable replacement bodies and metadata are stored in
+`%LOCALAPPDATA%\liquinox` on Windows, `~/Library/Application Support/liquinox`
+on macOS, and `$XDG_DATA_HOME/liquinox` (or `~/.local/share/liquinox`) on Linux.
 
 ### Using a config, step by step
 
-This is what most people use rbxcache for, and the Guide tab in the app says
+This is what most people use Liquinox for, and the Guide tab in the app says
 the same thing.
 
 1. **Get a config.** A config is a file of replacement rules: swap this asset
@@ -344,10 +344,10 @@ the same thing.
    config made for Fleasion works too.
 2. **Add it.** Press Apply on a pack, or Add configs on the Configs tab (or
    Ctrl+O) for a file of your own; several files can be added at once.
-   rbxcache looks up the asset IDs the config names and shows what it would
+   Liquinox looks up the asset IDs the config names and shows what it would
    change. Nothing is written until you press Apply in that dialog; cancelling
    leaves things as they were.
-3. **Play.** Leave rbxcache open, or close it and let it sit in the tray.
+3. **Play.** Leave Liquinox open, or close it and let it sit in the tray.
    Roblox only caches an asset when a game first needs it, so most of a pack
    has nothing to replace until you have joined the game. Each asset is
    replaced as it arrives, for as long as Live > Watch cache live is on.
@@ -376,7 +376,7 @@ The Configs tab lists the loaded configs. They are remembered between runs.
   to them, and shows the dialog again.
 
 Putting things back works from a copy: before a rule replaces an entry,
-rbxcache saves what the entry held in an `originals` folder in its data
+Liquinox saves what the entry held in an `originals` folder in its data
 folder. If Roblox has downloaded the asset again in the meantime, there is
 nothing to put back and the copy is dropped. Replacements made by the
 `apply-config` command are not tracked this way.
@@ -396,7 +396,7 @@ pictures it puts in, picked at random; click it for another. Apply downloads
 the pack's config into the data folder and loads it like any other config,
 with the same dialog first. A pack's config may download files over https but
 may not read files on your computer: a rule that does is left out, and the app
-says so. `rbxcache packs` prints the list and `rbxcache packs --apply <id>`
+says so. `liquinox packs` prints the list and `liquinox packs --apply <id>`
 applies one.
 
 The packs listed change sounds as well as images, and most of them change the
@@ -417,7 +417,7 @@ for asset IDs as well; see [How asset IDs are matched](#how-asset-ids-are-matche
 
 ### Staying in the tray
 
-On Windows, closing the window keeps rbxcache running in the notification area,
+On Windows, closing the window keeps Liquinox running in the notification area,
 so it goes on following the cache and re-applying replacements. Click the tray
 icon to bring the window back; right-click it for Show window and Quit. File >
 Hide to tray does the same as closing, File > Quit exits the app, and View >
@@ -431,7 +431,7 @@ there, closing the window quits.
 File > Clear cache empties the whole cache so Roblox downloads everything
 again: it deletes the index and the blob folders, after closing Roblox if it is
 running (the dialog says so before you confirm). Other files kept in the cache
-folder are left alone. `rbxcache clear` does the same and refuses while Roblox
+folder are left alone. `liquinox clear` does the same and refuses while Roblox
 is running unless `--close-roblox` is given.
 
 ### Signing in
@@ -439,7 +439,7 @@ is running unless `--close-roblox` is given.
 Adding an account is optional, and it is how sounds, which Roblox only hands
 to signed-in players, can be fetched and matched to your cache automatically.
 Everything else works without it. What needs it is locked until an account is
-added: the IDs tab, `rbxcache fetch`, and the rules in a config that name
+added: the IDs tab, `liquinox fetch`, and the rules in a config that name
 assets Roblox keeps from guests, mostly sounds. Adding one asks about those
 again, and the Configs page shows how many are waiting.
 
@@ -451,14 +451,14 @@ the cookie is valid, so an alt with nothing of value on it is the better choice.
 
 Nothing is sent until that warning has been on screen for 5 seconds. In the
 window the Add button stays disabled and counts down; from a terminal,
-`rbxcache login` waits the same 5 seconds and Ctrl+C stops it.
+`liquinox login` waits the same 5 seconds and Ctrl+C stops it.
 
-rbxcache has no Roblox login page of its own, and reads no cookie by itself.
-Open Account (or run `rbxcache login`) and paste in the account's
+Liquinox has no Roblox login page of its own, and reads no cookie by itself.
+Open Account (or run `liquinox login`) and paste in the account's
 `.ROBLOSECURITY` cookie, which you copy yourself from that account's own,
 already signed-in browser session (in most browsers: developer tools (F12) >
 Application or Storage > Cookies > `https://www.roblox.com` > `.ROBLOSECURITY`
-> copy its value). rbxcache checks it with Roblox and shows who it belongs to
+> copy its value). Liquinox checks it with Roblox and shows who it belongs to
 before adding it.
 
 - Several accounts can be added; one is in use at a time. Its name and avatar
@@ -469,7 +469,7 @@ before adding it.
   only by your user, but anything running as you, or anyone with a copy of the
   file, has the cookie.
 - Remove deletes an account from this computer at once, with one click
-  (`rbxcache logout` from a terminal). This does not end the account's Roblox
+  (`liquinox logout` from a terminal). This does not end the account's Roblox
   session: a cookie cannot be revoked the way a login token can. To be sure a
   pasted cookie can never be used again, sign that account out on roblox.com.
 
@@ -477,7 +477,7 @@ Once an account is in use, every asset request is sent with its cookie, so
 Roblox answers as that account, which gets anything the account itself can
 reach. When Roblox still refuses, the request is sent once more naming the game
 you last joined, with the `Roblox-Place-Id` header the real client sends for
-the game it is in. That is as far as it goes: rbxcache does not hunt for a game
+the game it is in. That is as far as it goes: Liquinox does not hunt for a game
 that will unlock an asset the account was denied.
 
 Most game sounds stay refused this way, because Roblox keeps them to the game
@@ -495,7 +495,7 @@ matching is the way to get sounds working.
 ### Looking an ID up
 
 This needs a signed-in account (see [Signing in](#signing-in)). Without one the
-IDs tab is locked, and `rbxcache fetch` says so.
+IDs tab is locked, and `liquinox fetch` says so.
 
 The IDs page takes asset IDs: numbers, links or `rbxassetid://`
 addresses, one or several. For each it shows what Roblox says in public about
@@ -515,20 +515,20 @@ Copy fingerprints puts what is known about the listed IDs on the clipboard, in
 the form `packs.json` takes under `"fingerprints"`, so that what one person
 picked by ear works for everyone who uses the pack list.
 
-`rbxcache fetch <id>...` does the lookup from a terminal (`-o <folder>` saves
-the files), and `rbxcache gui --fetch <id>...` opens the window on the result.
+`liquinox fetch <id>...` does the lookup from a terminal (`-o <folder>` saves
+the files), and `liquinox gui --fetch <id>...` opens the window on the result.
 
 ### Updates
 
 On start the window asks GitHub once whether a newer release exists. If so, an
 Info row in the rail says which version is out, and the Info page lists what
 changed in every version after yours, with a button for the release page. Help >
-Check for updates asks again, and `rbxcache update` does the same from a
+Check for updates asks again, and `liquinox update` does the same from a
 terminal. Nothing is downloaded or installed automatically.
 
 The changes come from [`changelog.json`](changelog.json), which has an entry
 for every version. The first time a new version is started, a window lists
-what changed since the one used before. The Info page and `rbxcache changelog`
+what changed since the one used before. The Info page and `liquinox changelog`
 show the same list.
 
 ### Getting around
@@ -541,10 +541,10 @@ mid-game, is kept out of the way: hold the up arrow for a moment to show its
 tab above Packs, and again to hide it.
 
 The window is in the language Windows is set to (or `LANG` elsewhere) when
-rbxcache has it: German, Spanish, Filipino, French, Indonesian, Italian, Dutch,
+Liquinox has it: German, Spanish, Filipino, French, Indonesian, Italian, Dutch,
 Polish, Portuguese, Vietnamese, Turkish, Russian, Ukrainian, Thai, Japanese,
 Korean and Chinese (simplified and traditional). View > Language picks another
-for the next start, and `RBXCACHE_LANG=<code>` overrides both. Anything else,
+for the next start, and `LIQUINOX_LANG=<code>` overrides both. Anything else,
 or a translation or font that cannot be loaded, leaves it in English.
 Languages written right to left are not offered yet. Messages that name
 something, and errors, are in English.
@@ -554,31 +554,31 @@ something, and errors, are in English.
 The same binary takes commands. Entry IDs can be shortened to any unique prefix.
 
 ```
-rbxcache gui --tab packs               open the window on a tab
-rbxcache stats                         summary by category and type
-rbxcache list --kind png --limit 20    list entries
-rbxcache info <id>                     everything known about one entry
-rbxcache export <id> [-o file]         write the payload to a file
-rbxcache export <id> --convert         KTX2 to PNG, mesh to OBJ
-rbxcache export-all <dir> --kind ogg   export every entry of one type
-rbxcache render <id> [--time 1.5]      picture of a mesh or an animation frame
-rbxcache replace <id> <file>           swap the payload for a file
-rbxcache replace <id> --from <id2>     copy another entry's payload over it
-rbxcache watch [--config <file>]...    follow the cache, keeping configs applied
-rbxcache delete <id>...                remove entries
-rbxcache tag <id> <assetId>            record which asset an entry is
-rbxcache apply-config <file>...        apply one or more replacement configs
-rbxcache identify <file>...            look up the asset IDs in configs
-rbxcache packs [--apply <id>]          list the known packs, or apply one
-rbxcache share <file>...               print the fingerprints known for a config's IDs
-rbxcache fetch <id>... [-o dir]        look asset IDs up, saving what Roblox hands out
-rbxcache sky [name|off] [--no-look]    list the skies, or apply one (closes Roblox); --no-look takes the look off too
-rbxcache open <file.pirxcy>            add the sky in a .pirxcy and open the window on Skies
-rbxcache login [cookie]                add an account by its .ROBLOSECURITY cookie
-rbxcache logout [user]                 remove an account from this computer
-rbxcache accounts                      list the added accounts
-rbxcache changelog                     what changed in each version
-rbxcache probe                         test-decode every texture, mesh and model
+Liquinox gui --tab packs               open the window on a tab
+Liquinox stats                         summary by category and type
+Liquinox list --kind png --limit 20    list entries
+Liquinox info <id>                     everything known about one entry
+Liquinox export <id> [-o file]         write the payload to a file
+Liquinox export <id> --convert         KTX2 to PNG, mesh to OBJ
+Liquinox export-all <dir> --kind ogg   export every entry of one type
+Liquinox render <id> [--time 1.5]      picture of a mesh or an animation frame
+Liquinox replace <id> <file>           swap the payload for a file
+Liquinox replace <id> --from <id2>     copy another entry's payload over it
+Liquinox watch [--config <file>]...    follow the cache, keeping configs applied
+Liquinox delete <id>...                remove entries
+Liquinox tag <id> <assetId>            record which asset an entry is
+Liquinox apply-config <file>...        apply one or more replacement configs
+Liquinox identify <file>...            look up the asset IDs in configs
+Liquinox packs [--apply <id>]          list the known packs, or apply one
+Liquinox share <file>...               print the fingerprints known for a config's IDs
+Liquinox fetch <id>... [-o dir]        look asset IDs up, saving what Roblox hands out
+Liquinox sky [name|off] [--no-look]    list the skies, or apply one (closes Roblox); --no-look takes the look off too
+Liquinox open <file.liquinox>            add the sky in a .liquinox and open the window on Skies
+Liquinox login [cookie]                add an account by its .ROBLOSECURITY cookie
+Liquinox logout [user]                 remove an account from this computer
+Liquinox accounts                      list the added accounts
+Liquinox changelog                     what changed in each version
+Liquinox probe                         test-decode every texture, mesh and model
 ```
 
 `--dir <folder>` points it at a different cache (a folder holding
@@ -629,7 +629,7 @@ into each pack at the pack's own size, block-compressed (BC1 or BC3) and
 Zstandard-wrapped like the original, with the original's metadata kept. A pack
 with no alpha channel becomes BC3 when the replacement is transparent.
 
-The fingerprints are kept in an ID map (`%APPDATA%\rbxcache\idmap.json` on
+The fingerprints are kept in an ID map (`%APPDATA%\liquinox\idmap.json` on
 Windows, `idmap.json` in the data folder above elsewhere), whether or not the
 asset is in the cache yet. With the config still active, an asset Roblox
 downloads later is recognised and replaced when it arrives. The map does not
@@ -648,19 +648,19 @@ pack's sound replacements do nothing until those IDs are known some other way:
   it is. Identify them, under a config on the Configs tab, queues up every ID
   of that config that Roblox would not hand out.
 - Tie the asset to an entry by hand: select the entry under Browse, type the
-  asset ID and press Tag (or use `rbxcache tag`).
+  asset ID and press Tag (or use `liquinox tag`).
 - Share what was tagged. A fingerprint describes content, not a machine, so it
-  works for everyone. `rbxcache share <config>` prints the fingerprints known
+  works for everyone. `liquinox share <config>` prints the fingerprints known
   for a config's IDs; put under `"fingerprints"` in `packs.json`, they are
   merged into every user's ID map when the app fetches the list. None are
   published there yet.
 
-`rbxcache identify <config>` shows how each ID in a config fared, and
+`liquinox identify <config>` shows how each ID in a config fared, and
 `apply-config --offline` skips the lookup.
 
 Each ID is looked up once. The map remembers what it learned, including which
 IDs were refused, so applying the same or another config later only asks about
-IDs it has not seen. `rbxcache identify <config> --refresh` asks again, for an
+IDs it has not seen. `liquinox identify <config> --refresh` asks again, for an
 asset that was updated or made public since.
 
 A replacement asset named by `with_id` is taken from the cache when it is
@@ -687,7 +687,7 @@ are wrapped in an `RBXH` header:
 ```
 
 `headerSum` and `bodySum` are XXH32 with a fixed seed over the response
-headers and the body, and zero when those are empty. `rbxcache probe` checks
+headers and the body, and zero when those are empty. `liquinox probe` checks
 this against every entry.
 
 ## Limitations
@@ -741,6 +741,6 @@ framework, is being trialled; the rune version is not shipped yet.
 
 ## License
 
-rbxcache is released under the MIT License; see [LICENSE](LICENSE). The fonts
+Liquinox is released under the MIT License; see [LICENSE](LICENSE). The fonts
 named under Credits keep their own SIL Open Font License, and the parts adapted
 from SpawnTrap and FidelityFX CAS the MIT notices named there.

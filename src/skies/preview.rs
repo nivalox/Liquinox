@@ -439,8 +439,8 @@ mod tests {
         let rx = super::start(source, night, 160, 90);
         let frame = rx.recv_timeout(std::time::Duration::from_secs(120)).expect("a frame").expect("no error");
         assert_eq!((frame.width, frame.height, frame.rgba.len()), (160, 90, 160 * 90 * 4));
-        // RBXCACHE_SAVE_PREVIEW=<file.png> keeps the frame, to look at.
-        if let Some(path) = std::env::var_os("RBXCACHE_SAVE_PREVIEW") {
+        // LIQUINOX_SAVE_PREVIEW=<file.png> keeps the frame, to look at.
+        if let Some(path) = std::env::var_os("LIQUINOX_SAVE_PREVIEW") {
             image::RgbaImage::from_raw(160, 90, frame.rgba.clone()).unwrap().save(path).unwrap();
         }
         let first = &frame.rgba[..4];

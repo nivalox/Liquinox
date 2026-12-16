@@ -1,4 +1,4 @@
-//! Fleasion-style replacement configs, applied directly to the cache. Most of what rbxcache does to the cache comes down
+//! Fleasion-style replacement configs, applied directly to the cache. Most of what Liquinox does to the cache comes down
 //! to [`run`] or [`sync`] here: the window's Configs and Packs pages, the re-apply while watching, the Lab's pack watch,
 //! and the CLI's `apply-config`, `packs --apply` and `watch` commands.
 //!
@@ -404,10 +404,10 @@ pub struct IdMap {
 }
 
 impl IdMap {
-    /// `%APPDATA%\rbxcache\idmap.json` on Windows; elsewhere `idmap.json` in the app's data folder.
+    /// `%APPDATA%\liquinox\idmap.json` on Windows; elsewhere `idmap.json` in the app's data folder.
     pub fn default_path() -> PathBuf {
         #[cfg(windows)]
-        let folder = std::env::var_os("APPDATA").map(|p| PathBuf::from(p).join("rbxcache"));
+        let folder = std::env::var_os("APPDATA").map(|p| PathBuf::from(p).join("liquinox"));
         #[cfg(not(windows))]
         let folder = crate::protection::data_dir().ok();
         folder.unwrap_or_else(|| PathBuf::from(".")).join("idmap.json")
@@ -650,7 +650,7 @@ pub struct RuleReport {
 fn fetch(url: &str) -> Result<Vec<u8>> {
     use std::io::Read;
     let response =
-        ureq::get(url).set("User-Agent", "rbxcache").timeout(Duration::from_secs(60)).call().with_context(|| format!("downloading {url}"))?;
+        ureq::get(url).set("User-Agent", "liquinox").timeout(Duration::from_secs(60)).call().with_context(|| format!("downloading {url}"))?;
     const LIMIT: u64 = 256 << 20;
     let mut body = Vec::new();
     response.into_reader().take(LIMIT + 1).read_to_end(&mut body)?;
@@ -1178,7 +1178,7 @@ pub(crate) mod tests {
     /// A cache holding these bodies as wrapped entries, in a fresh folder under
     /// the temp directory. The entries get the IDs 1, 2, ... repeated 16 times.
     pub(crate) fn cache_of(tag: &str, bodies: &[&[u8]]) -> (PathBuf, Vec<Id>) {
-        let dir = std::env::temp_dir().join(format!("rbxcache-config-test-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("liquinox-config-test-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("rbx-storage")).unwrap();
         let db = rusqlite::Connection::open(dir.join("rbx-storage.db")).unwrap();
@@ -1479,7 +1479,7 @@ pub(crate) mod tests {
 
     #[test]
     fn a_file_given_twice_is_loaded_once() {
-        let dir = std::env::temp_dir().join(format!("rbxcache-config-test-twice-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("liquinox-config-test-twice-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("pack.json");
         std::fs::write(&path, r#"[{"name": "r", "replace_ids": [5], "mode": "remove"}]"#).unwrap();

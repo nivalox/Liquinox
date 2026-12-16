@@ -16,7 +16,7 @@
 //! `listen` answers on a thread of its own for as long as the app runs. For each connection that sends `ASK` it
 //! replies `ANSWER`, reads up to 32 KiB of path, sends it (or `None`) on `shown`, and calls `wake` so the window
 //! repaints. It stops when the window has dropped the receiving end. The window then brings itself forward (from
-//! the tray, or out of being minimised) and hands each path to `offer_sky`, which checks the `.pirxcy` file and
+//! the tray, or out of being minimised) and hands each path to `offer_sky`, which checks the `.liquinox` file and
 //! asks the user before keeping anything.
 //!
 //! `address` picks the port: an FNV-1a hash of the data folder's path, folded into 2,000 ports from 47,000 on
@@ -42,8 +42,8 @@ use std::time::Duration;
 /// The first of the ports a copy may listen on, in a range no service is registered in.
 const FIRST_PORT: u16 = 47_000;
 const PORTS: u64 = 2_000;
-const ASK: &[u8] = b"rbxcache show\n";
-const ANSWER: &[u8] = b"rbxcache shown\n";
+const ASK: &[u8] = b"Liquinox show\n";
+const ANSWER: &[u8] = b"Liquinox shown\n";
 
 /// The port for this user's copy. It follows from the app's data folder, so
 /// two people logged in to one computer do not shut each other out.

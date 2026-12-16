@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-11-25T12:00:00Z",
-  "title": "Design System: rbxcache",
+  "title": "Design System: Liquinox",
   "extensions": {
     "colorMeta": {
       "rail-purple": {
@@ -664,7 +664,7 @@
   ],
   "narrative": {
     "northStar": "The Broadcast Scorebug",
-    "overview": "rbxcache is drawn like a match broadcast's graphics package. What is live on the player's client sits in a scorebug across the top of every page; packs are lower-third rows with a numbered PICK cell; a pick that goes on air gets a lime band. The colour is flat broadcast colour: pirxcy's deep purple for the rail and tags, a near-black violet ground, solid panels one step up, and white condensed capitals for everything that names, labels, counts or acts.\n\nDensity is that of a working tool, not a landing page. Pages sit in a column up to 1040px wide, 40px from the rail; hierarchy comes from type scale and weight, not from boxes, colour or shadow. Every control state is its own mark: flat at rest, lighter with a white outline under the pointer, inverted while pressed, ringed when focused, faded when disabled.\n\nMotion is a handful of short fades plus two broadcast moments, the scorebug flash and the ON AIR wipe. All of it drops out when Windows has animation effects off or the app's own animations are off.",
+    "overview": "Liquinox is drawn like a match broadcast's graphics package. What is live on the player's client sits in a scorebug across the top of every page; packs are lower-third rows with a numbered PICK cell; a pick that goes on air gets a lime band. The colour is flat broadcast colour: pirxcy's deep purple for the rail and tags, a near-black violet ground, solid panels one step up, and white condensed capitals for everything that names, labels, counts or acts.\n\nDensity is that of a working tool, not a landing page. Pages sit in a column up to 1040px wide, 40px from the rail; hierarchy comes from type scale and weight, not from boxes, colour or shadow. Every control state is its own mark: flat at rest, lighter with a white outline under the pointer, inverted while pressed, ringed when focused, faded when disabled.\n\nMotion is a handful of short fades plus two broadcast moments, the scorebug flash and the ON AIR wipe. All of it drops out when Windows has animation effects off or the app's own animations are off.",
     "keyCharacteristics": [
       "Flat colour only: no gradients, glow or rounded corners anywhere in the window.",
       "Barlow Condensed capitals, letterspaced, for names, labels, numbers and buttons; Barlow for prose.",

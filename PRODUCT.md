@@ -10,7 +10,7 @@ web
 
 ## Users
 
-Rivals players from pirxcy's community. They open rbxcache to change how Roblox looks and sounds on their own machine: they apply a pack (sounds, music, fonts, rank icons, skyboxes), switch configs on and off, and put an animated sky in. Most of them rarely browse the raw cache. A smaller group of power users browses, previews, exports and replaces cache entries by hand and looks asset IDs up.
+Rivals players from pirxcy's community. They open Liquinox to change how Roblox looks and sounds on their own machine: they apply a pack (sounds, music, fonts, rank icons, skyboxes), switch configs on and off, and put an animated sky in. Most of them rarely browse the raw cache. A smaller group of power users browses, previews, exports and replaces cache entries by hand and looks asset IDs up.
 
 ## Product Purpose
 
@@ -38,7 +38,7 @@ The safest way to do what Fleasion does: no proxy, no certificate, no traffic in
 
 - The lowercase "pirxcy" wordmark (splash, sidebar, Info page) stays.
 - Purple stays the brand colour.
-- The product name is rbxcache; the window title is "Roblox Cache Explorer".
+- The product name is Liquinox; the window title is "Roblox Cache Explorer".
 - Voice: plain, direct British English; says exactly what happens and what is risky, never hype.
 
 ## Evidence on Hand

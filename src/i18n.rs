@@ -7,7 +7,7 @@
 //! are built into the binary with `include_str!`, and [`LANGUAGES`] lists the eighteen there are, each with its
 //! own name for itself, for View > Language.
 //!
-//! [`init`] runs once, from `App::new`, before anything is drawn. The language is `RBXCACHE_LANG` if set, else the
+//! [`init`] runs once, from `App::new`, before anything is drawn. The language is `LIQUINOX_LANG` if set, else the
 //! one chosen in the app (`settings.language`), else the system's: on Windows the first of the user's preferred
 //! UI languages, elsewhere `LC_ALL`, `LC_MESSAGES` or `LANG`. [`code_for`] turns a locale name such as `pt_BR.UTF-8`
 //! or `zh-Hant-TW` into one of the codes (Chinese by script or region, `tl` as Filipino). For Japanese, Korean,
@@ -95,7 +95,7 @@ pub fn t(english: &str) -> &str {
 /// its script needs, which [`crate::theme::apply`] adds behind the app's own.
 pub fn init(preferred: &str) -> Option<Vec<u8>> {
     let wanted =
-        std::env::var("RBXCACHE_LANG").ok().filter(|v| !v.trim().is_empty()).or_else(|| (!preferred.is_empty()).then(|| preferred.to_string()));
+        std::env::var("LIQUINOX_LANG").ok().filter(|v| !v.trim().is_empty()).or_else(|| (!preferred.is_empty()).then(|| preferred.to_string()));
     let wanted = wanted.or_else(system_language).unwrap_or_default();
     let chosen = code_for(&wanted).and_then(|code| {
         let font = match font_files(code) {
